@@ -1,301 +1,252 @@
-import { neon } from "@neondatabase/serverless";
+import { neon } from '@neondatabase/serverless';
 
-const sql = neon(process.env.DATABASE_URL);
-
-const PHASE1_LEADERS = [
-  "PRATHEEK",
-  "T AKSHATHA PAI",
-  "AMINA FATHIMA",
-  "PRATHVIK",
-  "RACHANA",
-  "AYISHA ZAHEERA S P"
-];
-
-const LOCKED_PRATHEEK_MEMBERS = [
-  "NISHITH",
-  "SANT SIDDAPPA METAGUDDA",
-  "SHRIPAD"
-];
-
-const PHASE1_DEADLINE_MS = new Date("2026-11-25T23:59:00+05:30").getTime();
-const PHASE2_DEADLINE_MS = new Date("2026-11-30T23:59:00+05:30").getTime();
-
-// 5 teams of 5 + 3 teams of 6 = 43 students
-const PHASE2_TEAM_CAPACITIES = [5, 5, 5, 5, 5, 6, 6, 6];
-
-// Locked leaders for Teams 1–7; Team 8 leader remains open for selection
-const LOCKED_PHASE2_LEADERS = [
-  "KIRTHAN SADANANDA POOJARY",
-  "DEEKSHA",
-  "MANOJNA J",
-  "SANJANA GADDADA",
-  "VADLA REDDY LAKSHMI",
-  "BHOOMIKA JAIN",
-  "SHREEYAJITH BHAT M R",
-  null
-];
-
-const PHASE2_STUDENTS = [
-  "AGASTHYA M",
-  "VADLA REDDY LAKSHMI",
-  "KIRTHAN SADANANDA POOJARY",
-  "PRANAM Y ACHARYA",
-  "ANVITHA KUMARI",
-  "BINDU",
-  "CHAITHANYA",
-  "DEEKSHA",
-  "MANOJ MEDLERI",
-  "MANOJNA J",
-  "MOHAMMED RAIF MOHAMMED RAFIQUE DUKANDAR",
-  "NAMRITHA",
-  "RAKSHITHA B S",
-  "S R HARSHITA",
-  "SAKSHI G KULAL",
-  "SATISH",
-  "SHARANAPPA BASAPPA BINGI",
-  "SUDHEEKSHA NAIK",
-  "UVAIS USMAN MONNA",
-  "VEEKSHITHA",
-  "VENKATESH SHANKAR RATHOD",
-  "JAMEELA ZAITHUN",
-  "MANSHA GOPAL TIWARI",
-  "SANJANA G PARADKAR",
-  "SHUBHALAXMI",
-  "THRISHA N D",
-  "BHOOMIKA JAIN",
-  "DHANIK E",
-  "DHANVI SANJEEVA POOJARY",
-  "HANSIKA H P",
-  "HARSHITHA",
-  "SANJANA GADDADA",
-  "SANVI L RAI",
-  "VIHAN JAIN",
-  "SRINANDANA",
-  "MOHAMMED AMAAN",
-  "SHREEYAJITH BHAT M R",
-  "CHITHRA",
-  "DEEKSHA",
-  "JYOTHI",
-  "PRATIKSHA",
-  "YASHASWI T G",
-  "ISHWARYA"
-];
-
-function createDefaultPhase1Rosters() {
-  const data = {};
-  PHASE1_LEADERS.forEach((leader) => {
-    data[leader] =
-      leader === "PRATHEEK"
-        ? [...LOCKED_PRATHEEK_MEMBERS, null]
-        : [null, null, null, null];
-  });
-  return data;
-}
-
-function normalizePhase1Rosters(input) {
-  const base = createDefaultPhase1Rosters();
-  if (!input || typeof input !== "object") return base;
-
-  const seen = new Set(PHASE1_LEADERS);
-  PHASE1_LEADERS.forEach((leader) => {
-    const slots = Array.isArray(input[leader]) ? input[leader] : [];
-    for (let i = 0; i < 4; i++) {
-      if (leader === "PRATHEEK" && i < 3) {
-        base[leader][i] = LOCKED_PRATHEEK_MEMBERS[i];
-        continue;
-      }
-      const candidate = typeof slots[i] === "string" && slots[i].trim() ? slots[i].trim() : null;
-      if (candidate && !seen.has(candidate)) {
-        seen.add(candidate);
-        base[leader][i] = candidate;
-      } else {
-        base[leader][i] = null;
-      }
-    }
-  });
-
-  return base;
-}
-
-function createDefaultPhase2Teams() {
-  return PHASE2_TEAM_CAPACITIES.map((capacity, index) => ({
-    id: index + 1,
-    name: `Team ${index + 1}`,
-    capacity,
-    leader: LOCKED_PHASE2_LEADERS[index] || null,
-    members: Array(capacity - 1).fill(null)
-  }));
-}
-
-function isValidPhase2Student(name) {
-  return typeof name === "string" && PHASE2_STUDENTS.includes(name);
-}
-
-function normalizePhase2Teams(input) {
-  const defaults = createDefaultPhase2Teams();
-  if (!Array.isArray(input)) return defaults;
-
-  const seen = new Set();
-
-  defaults.forEach((team) => {
-    if (team.leader) {
-      seen.add(team.leader);
-    }
-  });
-
-  return defaults.map((team, idx) => {
-    const raw = input[idx] || {};
-    const memberCount = team.capacity - 1;
-    const lockedLeader = LOCKED_PHASE2_LEADERS[idx] || null;
-
-    let leader = lockedLeader;
-    if (!lockedLeader) {
-      const rawLeader = typeof raw.leader === "string" ? raw.leader.trim() : "";
-      if (rawLeader && isValidPhase2Student(rawLeader) && !seen.has(rawLeader)) {
-        seen.add(rawLeader);
-        leader = rawLeader;
-      } else {
-        leader = null;
-      }
-    }
-
-    const rawMembers = Array.isArray(raw.members) ? raw.members : [];
-    const members = Array(memberCount).fill(null);
-
-    for (let i = 0; i < memberCount; i++) {
-      const candidate = typeof rawMembers[i] === "string" ? rawMembers[i].trim() : "";
-      if (candidate && isValidPhase2Student(candidate) && !seen.has(candidate)) {
-        seen.add(candidate);
-        members[i] = candidate;
-      }
-    }
-
-    return {
-      ...team,
-      leader,
-      members
-    };
-  });
-}
-
-async function ensureSchema() {
-  await sql`
-    CREATE TABLE IF NOT EXISTS team_state (
-      id INTEGER PRIMARY KEY,
-      rosters JSONB NOT NULL,
-      phase2_teams JSONB NOT NULL DEFAULT '[]'::jsonb,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-
-  await sql`
-    ALTER TABLE team_state
-    ADD COLUMN IF NOT EXISTS phase2_teams JSONB NOT NULL DEFAULT '[]'::jsonb
-  `;
-
-  const rows = await sql`SELECT id, rosters, phase2_teams FROM team_state WHERE id = 1`;
-  const defaultP1 = createDefaultPhase1Rosters();
-  const defaultP2 = createDefaultPhase2Teams();
-
-  if (rows.length === 0) {
-    await sql`
-      INSERT INTO team_state (id, rosters, phase2_teams)
-      VALUES (1, ${JSON.stringify(defaultP1)}::jsonb, ${JSON.stringify(defaultP2)}::jsonb)
-    `;
-    return {
-      rosters: defaultP1,
-      phase2Teams: defaultP2
-    };
+const PHASES = {
+  1: {
+    leaders: [
+      "PRATHEEK",
+      "T AKSHATHA PAI",
+      "AMINA FATHIMA",
+      "PRATHVIK",
+      "RACHANA",
+      "AYISHA ZAHEERA S P"
+    ],
+    allStudents: [
+      "AISHA LUBABA", "NISHITH", "KISHAN", "SANT SIDDAPPA METAGUDDA",
+      "T AKSHATHA PAI", "AYISHA ZAHEERA S P", "BASAVARAJU", "LAKSHMI G D",
+      "NIRIKSHA", "PRATHEEK", "SHREERAKSHA K S", "SHRIPAD",
+      "ANANYA MANJUNATH HEDGE", "PRATHVIK", "YATHISH", "VIDYASHREE YALLAPPA KARAGANNI",
+      "AYESHA", "JANAH TABARAK SHEIKH", "MONU R", "SIENNA DSOUZA",
+      "AMINA FATHIMA", "B THRISHA SALIYAN", "HARSHASHRI", "MANISHA",
+      "RACHANA", "TARUN", "ANANYA", "SHRITHAN S SHETTY",
+      "POORNIMA", "KAUSHAL"
+    ],
+    slotCounts: {
+      "PRATHEEK": 4,
+      "T AKSHATHA PAI": 4,
+      "AMINA FATHIMA": 4,
+      "PRATHVIK": 4,
+      "RACHANA": 4,
+      "AYISHA ZAHEERA S P": 4
+    },
+    lockedSlots: {
+      "PRATHEEK": ["NISHITH", "SANT SIDDAPPA METAGUDDA", "SHRIPAD"]
+    },
+    // Nov 25, 2026 11:59:00 PM IST (+05:30)
+    deadlineMs: new Date('2026-11-25T23:59:00+05:30').getTime()
+  },
+  2: {
+    leaders: [
+      "KIRTHAN SADANANDA POOJARY",
+      "DEEKSHA (MCS)",
+      "MANOJNA J",
+      "SANJANA GADDADA",
+      "VADLA REDDY LAKSHMI",
+      "BHOOMIKA JAIN",
+      "SHREEYAJITH BHAT M R"
+    ],
+    allStudents: [
+      "AGASTHYA M",
+      "VADLA REDDY LAKSHMI",
+      "KIRTHAN SADANANDA POOJARY",
+      "PRANAM Y ACHARYA",
+      "ANVITHA KUMARI",
+      "BINDU",
+      "CHAITHANYA",
+      "DEEKSHA",
+      "MANOJ MEDLERI",
+      "MANOJNA J",
+      "MOHAMMED RAIF MOHAMMED RAFIQUE DUKANDAR",
+      "NAMRITHA",
+      "RAKSHITHA B S",
+      "S R HARSHITA",
+      "SAKSHI G KULAL",
+      "SATISH",
+      "SHARANAPPA BASAPPA BINGI",
+      "SUDHEEKSHA NAIK",
+      "UVAIS USMAN MONNA",
+      "VEEKSHITHA",
+      "VENKATESH SHANKAR RATHOD",
+      "JAMEELA ZAITHUN",
+      "MANSHA GOPAL TIWARI",
+      "SANJANA G PARADKAR",
+      "SHUBHALAXMI",
+      "THRISHA N D",
+      "BHOOMIKA JAIN",
+      "DHANIK E",
+      "DHANVI SANJEEVA POOJARY",
+      "HANSIKA H P",
+      "HARSHITHA",
+      "SANJANA GADDADA",
+      "SANVI L RAI",
+      "VIHAN JAIN",
+      "SRINANDANA",
+      "MOHAMMED AMAAN",
+      "SHREEYAJITH BHAT M R",
+      "CHITHRA",
+      "DEEKSHA (MCS)",
+      "JYOTHI",
+      "PRATIKSHA",
+      "YASHASWI T G",
+      "ISHWARYA"
+    ],
+    // 1 team of 7 (1 leader + 6 members), 6 teams of 6 (1 leader + 5 members) = 43 total
+    slotCounts: {
+      "KIRTHAN SADANANDA POOJARY": 6,
+      "DEEKSHA (MCS)": 5,
+      "MANOJNA J": 5,
+      "SANJANA GADDADA": 5,
+      "VADLA REDDY LAKSHMI": 5,
+      "BHOOMIKA JAIN": 5,
+      "SHREEYAJITH BHAT M R": 5
+    },
+    lockedSlots: {},
+    // Nov 30, 2026 11:59:00 PM IST (+05:30)
+    deadlineMs: new Date('2026-11-30T23:59:00+05:30').getTime()
   }
+};
 
-  const rosters = normalizePhase1Rosters(rows[0].rosters);
-  const hasPhase2 = Array.isArray(rows[0].phase2_teams) && rows[0].phase2_teams.length === 8;
-  const phase2Teams = hasPhase2 ? normalizePhase2Teams(rows[0].phase2_teams) : defaultP2;
-
-  if (!hasPhase2 || JSON.stringify(rows[0].phase2_teams) !== JSON.stringify(phase2Teams)) {
-    await sql`
-      UPDATE team_state
-      SET phase2_teams = ${JSON.stringify(phase2Teams)}::jsonb
-      WHERE id = 1
-    `;
+function createDefaultRosters(config) {
+  const rosters = {};
+  for (const leader of config.leaders) {
+    const count = config.slotCounts[leader];
+    const arr = Array(count).fill(null);
+    const locked = config.lockedSlots[leader] || [];
+    locked.forEach((member, idx) => {
+      if (idx < count) arr[idx] = member;
+    });
+    rosters[leader] = arr;
   }
-
-  return { rosters, phase2Teams };
+  return rosters;
 }
 
 export default async function handler(req, res) {
-  try {
-    const current = await ensureSchema();
-    const now = Date.now();
-    const phase1AutoAssigned = now >= PHASE1_DEADLINE_MS;
-    const phase2AutoAssigned = now >= PHASE2_DEADLINE_MS;
+  const sql = neon(process.env.DATABASE_URL);
+  const phaseParam = Number(req.query?.phase || req.body?.phase || 2);
+  const phaseId = phaseParam === 1 ? 1 : 2;
+  const config = PHASES[phaseId];
 
-    if (req.method === "GET") {
-      return res.status(200).json({
-        rosters: current.rosters,
-        phase2Teams: current.phase2Teams,
-        autoAssigned: phase1AutoAssigned,
-        phase2AutoAssigned
-      });
+  try {
+    // 1. Fetch current state from Neon (auto-initialize row if missing)
+    let rows = await sql`SELECT rosters, auto_assigned FROM team_allocations WHERE id = ${phaseId}`;
+    if (rows.length === 0) {
+      const initialRosters = createDefaultRosters(config);
+      await sql`
+        INSERT INTO team_allocations (id, rosters, auto_assigned, updated_at)
+        VALUES (${phaseId}, ${JSON.stringify(initialRosters)}::jsonb, FALSE, NOW())
+        ON CONFLICT (id) DO NOTHING
+      `;
+      rows = await sql`SELECT rosters, auto_assigned FROM team_allocations WHERE id = ${phaseId}`;
     }
 
-    if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-      const targetPhase = body.phase === 2 ? 2 : 1;
+    let { rosters, auto_assigned } = rows[0];
 
-      if (targetPhase === 2) {
-        if (phase2AutoAssigned) {
-          return res.status(423).json({
-            error: "Phase 2 selection auto-locked on November 30 at 11:59 PM.",
-            phase2Teams: current.phase2Teams,
-            phase2AutoAssigned: true
-          });
+    // Normalize roster lengths in case of legacy shape
+    for (const leader of config.leaders) {
+      const expected = config.slotCounts[leader];
+      if (!Array.isArray(rosters[leader])) {
+        rosters[leader] = Array(expected).fill(null);
+      } else if (rosters[leader].length !== expected) {
+        const resized = Array(expected).fill(null);
+        for (let i = 0; i < Math.min(expected, rosters[leader].length); i++) {
+          resized[i] = rosters[leader][i];
         }
+        rosters[leader] = resized;
+      }
+    }
 
-        const sanitizedTeams = normalizePhase2Teams(body.phase2Teams);
-        await sql`
-          UPDATE team_state
-          SET phase2_teams = ${JSON.stringify(sanitizedTeams)}::jsonb,
-              updated_at = NOW()
-          WHERE id = 1
-        `;
+    // 2. Server-side auto-assign check if past deadline
+    if (Date.now() >= config.deadlineMs && !auto_assigned) {
+      const assigned = new Set(config.leaders);
+      Object.values(rosters).flat().forEach(name => {
+        if (name) assigned.add(name);
+      });
 
-        return res.status(200).json({
-          rosters: current.rosters,
-          phase2Teams: sanitizedTeams,
-          autoAssigned: phase1AutoAssigned,
-          phase2AutoAssigned: false
-        });
+      const remaining = config.allStudents.filter(s => !assigned.has(s));
+      // Shuffle remaining students
+      for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
       }
 
-      if (phase1AutoAssigned) {
-        return res.status(423).json({
-          error: "Phase 1 selection closed on November 25 at 11:59 PM.",
-          rosters: current.rosters,
-          autoAssigned: true
-        });
+      let idx = 0;
+      for (const leader of config.leaders) {
+        const slotCount = config.slotCounts[leader];
+        for (let slot = 0; slot < slotCount; slot++) {
+          if (!rosters[leader][slot] && idx < remaining.length) {
+            rosters[leader][slot] = remaining[idx++];
+          }
+        }
       }
 
-      const sanitizedRosters = normalizePhase1Rosters(body.rosters);
+      auto_assigned = true;
       await sql`
-        UPDATE team_state
-        SET rosters = ${JSON.stringify(sanitizedRosters)}::jsonb,
+        UPDATE team_allocations
+        SET rosters = ${JSON.stringify(rosters)}::jsonb,
+            auto_assigned = TRUE,
             updated_at = NOW()
-        WHERE id = 1
+        WHERE id = ${phaseId}
+      `;
+    }
+
+    // 3. Handle GET request (sync state to clients)
+    if (req.method === 'GET') {
+      return res.status(200).json({ phase: phaseId, rosters, autoAssigned: auto_assigned });
+    }
+
+    // 4. Handle POST request (save updated roster)
+    if (req.method === 'POST') {
+      if (auto_assigned || Date.now() >= config.deadlineMs) {
+        return res.status(403).json({ error: 'Allocation window is closed and locked.' });
+      }
+
+      const incoming = req.body.rosters;
+      if (!incoming || typeof incoming !== 'object') {
+        return res.status(400).json({ error: 'Invalid roster payload.' });
+      }
+
+      // Enforce locked slots if any
+      for (const [leader, lockedMembers] of Object.entries(config.lockedSlots)) {
+        lockedMembers.forEach((member, idx) => {
+          incoming[leader][idx] = member;
+        });
+      }
+
+      // Validate student names & prevent duplicate assignments across teams
+      const validSet = new Set(config.allStudents);
+      const seen = new Set(config.leaders);
+
+      for (const leader of config.leaders) {
+        const expected = config.slotCounts[leader];
+        if (!Array.isArray(incoming[leader]) || incoming[leader].length !== expected) {
+          return res.status(400).json({ error: `Invalid slot count for ${leader}.` });
+        }
+        for (let i = 0; i < expected; i++) {
+          const val = incoming[leader][i];
+          if (val) {
+            if (!validSet.has(val)) {
+              return res.status(400).json({ error: `${val} is not in the Phase ${phaseId} student list.` });
+            }
+            if (seen.has(val)) {
+              return res.status(400).json({ error: `${val} is already assigned to another team.` });
+            }
+            seen.add(val);
+          }
+        }
+      }
+
+      await sql`
+        UPDATE team_allocations
+        SET rosters = ${JSON.stringify(incoming)}::jsonb,
+            updated_at = NOW()
+        WHERE id = ${phaseId}
       `;
 
-      return res.status(200).json({
-        rosters: sanitizedRosters,
-        phase2Teams: current.phase2Teams,
-        autoAssigned: false,
-        phase2AutoAssigned
-      });
+      return res.status(200).json({ phase: phaseId, rosters: incoming, autoAssigned: false });
     }
 
-    res.setHeader("Allow", "GET, POST");
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
-    console.error("API /api/teams error:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ error: 'Database sync failed' });
   }
 }
