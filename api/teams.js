@@ -18,7 +18,7 @@ const LOCKED_PRATHEEK_MEMBERS = [
 ];
 
 const PHASE1_DEADLINE_MS = new Date("2026-11-25T23:59:00+05:30").getTime();
-const PHASE2_DEADLINE_MS = new Date("2026-12-30T23:59:00+05:30").getTime();
+const PHASE2_DEADLINE_MS = new Date("2026-11-30T23:59:00+05:30").getTime();
 
 // 5 teams of 5 + 3 teams of 6 = 43 students
 const PHASE2_TEAM_CAPACITIES = [5, 5, 5, 5, 5, 6, 6, 6];
@@ -137,7 +137,6 @@ function normalizePhase2Teams(input) {
 
   const seen = new Set();
 
-  // First reserve all locked Phase 2 leaders so they cannot be duplicated or removed
   defaults.forEach((team) => {
     if (team.leader) {
       seen.add(team.leader);
@@ -247,7 +246,7 @@ export default async function handler(req, res) {
       if (targetPhase === 2) {
         if (phase2AutoAssigned) {
           return res.status(423).json({
-            error: "Phase 2 selection auto-locked on December 30 at 11:59 PM.",
+            error: "Phase 2 selection auto-locked on November 30 at 11:59 PM.",
             phase2Teams: current.phase2Teams,
             phase2AutoAssigned: true
           });
