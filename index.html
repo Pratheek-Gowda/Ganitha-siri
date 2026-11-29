@@ -84,7 +84,7 @@
         <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
           <li><strong>Phase 1:</strong> 6 teams of 5 students (auto-assign cutoff: <strong>Nov 25, 11:59 PM</strong>).</li>
           <li><strong>Phase 2 (I PMC / 1st Physical Science):</strong> 43 students across 8 teams — <strong>5 teams of 5</strong> and <strong>3 teams of 6</strong>. Leaders for Teams 1–7 are locked; students select remaining members and Team 8's leader.</li>
-          <li><strong>Phase 2 Auto-Lock:</strong> Sharp on <strong>December 30 at 11:59 PM</strong>.</li>
+          <li><strong>Phase 2 Auto-Lock:</strong> Sharp on <strong>November 30 at 11:59 PM</strong>.</li>
           <li><strong>Key Milestones:</strong> Idea submission on <strong>December 1</strong>; working model submission on <strong>December 15</strong>.</li>
         </ul>
       </div>
@@ -114,7 +114,7 @@
             Ganithasiri — Science &amp; Mathematics Exhibition
           </h1>
           <p id="headerSubtitle" class="text-amber-100/90 text-xs mt-0.5">
-            Jan 6 – Jan 10 • Idea: <strong>Dec 1</strong> • Model: <strong>Dec 15</strong> • Phase 2 Lock: <strong>Dec 30, 11:59 PM</strong>
+            Jan 6 – Jan 10 • Idea: <strong>Dec 1</strong> • Model: <strong>Dec 15</strong> • Phase 2 Lock: <strong>Nov 30, 11:59 PM</strong>
           </p>
         </div>
 
@@ -155,7 +155,7 @@
 
         <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
           <div class="flex flex-wrap items-center gap-2.5 bg-black/25 px-3.5 py-2 rounded-lg border border-amber-400/20">
-            <span id="countdownLabel" class="text-amber-200 font-semibold">Dec 30, 11:59 PM Auto-Lock:</span>
+            <span id="countdownLabel" class="text-amber-200 font-semibold">Nov 30, 11:59 PM Auto-Lock:</span>
             <span id="countdownTimer" class="font-mono-num text-sm sm:text-base font-bold text-white">--d : --h : --m : --s</span>
             <span id="lockStatePill" class="px-2 py-0.5 rounded bg-amber-400 text-[#4a0e17] font-bold">Open</span>
           </div>
@@ -180,7 +180,7 @@
         <strong>Phase 2 (I PMC / 1st Physical Science):</strong> 43 students • 5 teams of 5 &amp; 3 teams of 6 • Leaders 1–7 locked; choose members &amp; Team 8 leader.
       </div>
       <div class="text-slate-500 shrink-0">
-        Idea: <strong class="text-slate-800">Dec 1</strong> • Model: <strong class="text-slate-800">Dec 15</strong> • Lock: <strong class="text-slate-800">Dec 30, 11:59 PM</strong>
+        Idea: <strong class="text-slate-800">Dec 1</strong> • Model: <strong class="text-slate-800">Dec 15</strong> • Lock: <strong class="text-slate-800">Nov 30, 11:59 PM</strong>
       </div>
     </div>
 
@@ -243,7 +243,7 @@
   <footer class="bg-white border-t border-stone-200 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <div>Ganithasiri • As instructed by Department of Mathematics • Contact for any issues: <a href="mailto:admin@pratheek.app" class="underline hover:text-slate-700">admin@pratheek.app</a></div>
-      <div>Idea: Dec 1 • Model: Dec 15 • Phase 2 Auto-Lock: Dec 30, 11:59 PM</div>
+      <div>Idea: Dec 1 • Model: Dec 15 • Phase 2 Auto-Lock: Nov 30, 11:59 PM</div>
     </div>
   </footer>
 
@@ -303,7 +303,7 @@
 
     // ---------------- PHASE 2 DATA (I PMC / 1st Physical Science: 43 students, 5x5 + 3x6) ----------------
     const PHASE2_TEAM_CAPACITIES = [5, 5, 5, 5, 5, 6, 6, 6];
-    const PHASE2_DEADLINE_MS = new Date("2026-12-30T23:59:00+05:30").getTime();
+    const PHASE2_DEADLINE_MS = new Date("2026-11-30T23:59:00+05:30").getTime();
 
     const LOCKED_PHASE2_LEADERS = [
       "KIRTHAN SADANANDA POOJARY",
@@ -576,7 +576,7 @@
       if (phaseBeingSaved === 2 && (isPhase2Locked || Date.now() >= PHASE2_DEADLINE_MS)) {
         isPhase2Locked = true;
         render();
-        showToast("Phase 2 auto-locked on Dec 30, 11:59 PM.");
+        showToast("Phase 2 auto-locked on Nov 30, 11:59 PM.");
         return;
       }
 
@@ -729,7 +729,7 @@
         p2Btn.className = "px-3.5 py-1.5 rounded-lg font-semibold transition cursor-pointer bg-amber-400 text-[#4a0e17] shadow";
         p1Btn.className = "px-3.5 py-1.5 rounded-lg font-semibold transition cursor-pointer bg-white/10 text-amber-100 hover:bg-white/20 border border-white/20";
         desc.innerHTML = '<strong>Phase 2 (I PMC / 1st Physical Science):</strong> 43 students • 5 teams of 5 &amp; 3 teams of 6 • Leaders 1–7 locked; choose members &amp; Team 8 leader.';
-        countdownLabel.textContent = "Dec 30, 11:59 PM Auto-Lock:";
+        countdownLabel.textContent = "Nov 30, 11:59 PM Auto-Lock:";
       } else {
         p1Btn.className = "px-3.5 py-1.5 rounded-lg font-semibold transition cursor-pointer bg-amber-400 text-[#4a0e17] shadow";
         p2Btn.className = "px-3.5 py-1.5 rounded-lg font-semibold transition cursor-pointer bg-white/10 text-amber-100 hover:bg-white/20 border border-white/20";
@@ -790,7 +790,7 @@
         banner.classList.remove("hidden");
         bannerText.textContent =
           activePhase === 2
-            ? "Phase 2 auto-locked on Dec 30 (11:59 PM): Teams are finalized. Idea submission: Dec 1 | Model submission: Dec 15."
+            ? "Phase 2 auto-locked on Nov 30 (11:59 PM): Teams are finalized. Idea submission: Dec 1 | Model submission: Dec 15."
             : "Nov 25 (11:59 PM) cutoff passed: Phase 1 teams are finalized. Idea submission: Dec 1 | Model submission: Dec 15.";
         pill.textContent = "Locked";
         pill.className = "px-2 py-0.5 rounded bg-rose-500 text-white font-bold";
@@ -1080,7 +1080,7 @@
           "*GANITHASIRI — Phase 2 (I PMC / 1st Physical Science)*",
           "Alva's Nudisiri Virasat (Jan 6 – Jan 10)",
           "_As instructed by Department of Mathematics_",
-          "Idea: Dec 1 | Model: Dec 15 | Auto-Lock: Dec 30, 11:59 PM",
+          "Idea: Dec 1 | Model: Dec 15 | Auto-Lock: Nov 30, 11:59 PM",
           ""
         ];
 
