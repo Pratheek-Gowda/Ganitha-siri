@@ -45,7 +45,6 @@ const PHASES = {
       "SHREEYAJITH BHAT M R"
     ],
     allStudents: [
-      "AGASTHYA M",
       "VADLA REDDY LAKSHMI",
       "KIRTHAN SADANANDA POOJARY",
       "PRANAM Y ACHARYA",
@@ -89,9 +88,9 @@ const PHASES = {
       "YASHASWI T G",
       "ISHWARYA"
     ],
-    // 1 team of 7 (1 leader + 6 members), 6 teams of 6 (1 leader + 5 members) = 43 total
+    // 7 teams of 6 (1 leader + 5 members) = 42 total
     slotCounts: {
-      "KIRTHAN SADANANDA POOJARY": 6,
+      "KIRTHAN SADANANDA POOJARY": 5,
       "DEEKSHA (MCS)": 5,
       "MANOJNA J": 5,
       "SANJANA GADDADA": 5,
