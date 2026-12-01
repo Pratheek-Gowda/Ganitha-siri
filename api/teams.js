@@ -8,7 +8,7 @@ const PHASES = {
     leaders: [
       "PRATHEEK",
       "T AKSHATHA PAI",
-      "AMINA FATHIMA",
+      "ANANYA",
       "PRATHVIK",
       "RACHANA",
       "AYISHA ZAHEERA S P"
@@ -26,7 +26,7 @@ const PHASES = {
     slotCounts: {
       "PRATHEEK": 4,
       "T AKSHATHA PAI": 4,
-      "AMINA FATHIMA": 4,
+      "ANANYA": 4,
       "PRATHVIK": 4,
       "RACHANA": 4,
       "AYISHA ZAHEERA S P": 4
@@ -155,6 +155,27 @@ export default async function handler(req, res) {
     let { rosters, auto_assigned, ideas } = rows[0];
     if (!ideas || typeof ideas !== 'object') {
       ideas = {};
+    }
+
+    // Migrate legacy Phase 1 leader key from AMINA FATHIMA -> ANANYA if present in Neon
+    if (phaseId === 1 && rosters["AMINA FATHIMA"] && !rosters["ANANYA"]) {
+      rosters["ANANYA"] = rosters["AMINA FATHIMA"].map(m =>
+        m === "ANANYA" ? "AMINA FATHIMA" : m
+      );
+      delete rosters["AMINA FATHIMA"];
+
+      if (ideas["AMINA FATHIMA"] && !ideas["ANANYA"]) {
+        ideas["ANANYA"] = ideas["AMINA FATHIMA"];
+        delete ideas["AMINA FATHIMA"];
+      }
+
+      await sql`
+        UPDATE team_allocations
+        SET rosters = ${JSON.stringify(rosters)}::jsonb,
+            ideas = ${JSON.stringify(ideas)}::jsonb,
+            updated_at = NOW()
+        WHERE id = 1
+      `;
     }
 
     // Normalize roster lengths
