@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 
-// Idea submission / editing cutoff: December 3, 2026 at 11:59:00 PM IST (+05:30)
-const IDEA_DEADLINE_MS = new Date('2026-12-03T23:59:00+05:30').getTime();
+// Idea submission / editing cutoff: December 2, 2026 at 11:59:00 PM IST (+05:30)
+const IDEA_DEADLINE_MS = new Date('2026-12-02T23:59:00+05:30').getTime();
 
 const PHASES = {
   1: {
@@ -219,7 +219,7 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       if (Date.now() >= IDEA_DEADLINE_MS) {
         return res.status(403).json({
-          error: 'Idea submission window closed on Dec 3, 11:59 PM. Please consult the Department of Mathematics.'
+          error: 'Idea submission window closed on Dec 2, 11:59 PM. Please consult the Department of Mathematics.'
         });
       }
 
