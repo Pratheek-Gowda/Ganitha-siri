@@ -178,6 +178,56 @@ export default async function handler(req, res) {
       `;
     }
 
+    // Ensure KAUSHAL is in ANANYA's group and AMINA FATHIMA is in AYISHA ZAHEERA S P's group (Phase 1)
+    if (phaseId === 1) {
+      let rosterAdjusted = false;
+      const zaheeraLeader = "AYISHA ZAHEERA S P";
+      const ananyaLeader = "ANANYA";
+
+      // Remove KAUSHAL and AMINA FATHIMA from any other group first
+      for (const leader of config.leaders) {
+        if (!Array.isArray(rosters[leader])) continue;
+        rosters[leader] = rosters[leader].map(member => {
+          if (leader !== ananyaLeader && member === "KAUSHAL") {
+            rosterAdjusted = true;
+            return null;
+          }
+          if (leader !== zaheeraLeader && member === "AMINA FATHIMA") {
+            rosterAdjusted = true;
+            return null;
+          }
+          return member;
+        });
+      }
+
+      // Place KAUSHAL in ANANYA's group
+      if (Array.isArray(rosters[ananyaLeader]) && !rosters[ananyaLeader].includes("KAUSHAL")) {
+        const emptyIdx = rosters[ananyaLeader].indexOf(null);
+        if (emptyIdx !== -1) {
+          rosters[ananyaLeader][emptyIdx] = "KAUSHAL";
+          rosterAdjusted = true;
+        }
+      }
+
+      // Place AMINA FATHIMA in AYISHA ZAHEERA S P's group
+      if (Array.isArray(rosters[zaheeraLeader]) && !rosters[zaheeraLeader].includes("AMINA FATHIMA")) {
+        const emptyIdx = rosters[zaheeraLeader].indexOf(null);
+        if (emptyIdx !== -1) {
+          rosters[zaheeraLeader][emptyIdx] = "AMINA FATHIMA";
+          rosterAdjusted = true;
+        }
+      }
+
+      if (rosterAdjusted) {
+        await sql`
+          UPDATE team_allocations
+          SET rosters = ${JSON.stringify(rosters)}::jsonb,
+              updated_at = NOW()
+          WHERE id = 1
+        `;
+      }
+    }
+
     // Normalize roster lengths
     for (const leader of config.leaders) {
       const expected = config.slotCounts[leader];
