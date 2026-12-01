@@ -1,5 +1,8 @@
 import { neon } from '@neondatabase/serverless';
 
+// Idea submission / editing cutoff: December 3, 2026 at 11:59:00 PM IST (+05:30)
+const IDEA_DEADLINE_MS = new Date('2026-12-03T23:59:00+05:30').getTime();
+
 const PHASES = {
   1: {
     leaders: [
@@ -31,7 +34,6 @@ const PHASES = {
     lockedSlots: {
       "PRATHEEK": ["NISHITH", "SANT SIDDAPPA METAGUDDA", "SHRIPAD"]
     },
-    // Nov 25, 2026 11:59:00 PM IST (+05:30)
     deadlineMs: new Date('2026-11-25T23:59:00+05:30').getTime()
   },
   2: {
@@ -88,7 +90,6 @@ const PHASES = {
       "YASHASWI T G",
       "ISHWARYA"
     ],
-    // 7 teams of 6 (1 leader + 5 members) = 42 total
     slotCounts: {
       "KIRTHAN SADANANDA POOJARY": 5,
       "DEEKSHA (MCS)": 5,
@@ -99,7 +100,6 @@ const PHASES = {
       "SHREEYAJITH BHAT M R": 5
     },
     lockedSlots: {},
-    // Nov 30, 2026 11:59:00 PM IST (+05:30)
     deadlineMs: new Date('2026-11-30T23:59:00+05:30').getTime()
   }
 };
@@ -125,21 +125,39 @@ export default async function handler(req, res) {
   const config = PHASES[phaseId];
 
   try {
+    // Ensure the ideas JSONB column exists on team_allocations
+    await sql`
+      ALTER TABLE team_allocations
+      ADD COLUMN IF NOT EXISTS ideas JSONB DEFAULT '{}'::jsonb
+    `;
+
     // 1. Fetch current state from Neon (auto-initialize row if missing)
-    let rows = await sql`SELECT rosters, auto_assigned FROM team_allocations WHERE id = ${phaseId}`;
+    let rows = await sql`
+      SELECT rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas
+      FROM team_allocations
+      WHERE id = ${phaseId}
+    `;
+
     if (rows.length === 0) {
       const initialRosters = createDefaultRosters(config);
       await sql`
-        INSERT INTO team_allocations (id, rosters, auto_assigned, updated_at)
-        VALUES (${phaseId}, ${JSON.stringify(initialRosters)}::jsonb, FALSE, NOW())
+        INSERT INTO team_allocations (id, rosters, auto_assigned, ideas, updated_at)
+        VALUES (${phaseId}, ${JSON.stringify(initialRosters)}::jsonb, FALSE, '{}'::jsonb, NOW())
         ON CONFLICT (id) DO NOTHING
       `;
-      rows = await sql`SELECT rosters, auto_assigned FROM team_allocations WHERE id = ${phaseId}`;
+      rows = await sql`
+        SELECT rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas
+        FROM team_allocations
+        WHERE id = ${phaseId}
+      `;
     }
 
-    let { rosters, auto_assigned } = rows[0];
+    let { rosters, auto_assigned, ideas } = rows[0];
+    if (!ideas || typeof ideas !== 'object') {
+      ideas = {};
+    }
 
-    // Normalize roster lengths in case of legacy shape
+    // Normalize roster lengths
     for (const leader of config.leaders) {
       const expected = config.slotCounts[leader];
       if (!Array.isArray(rosters[leader])) {
@@ -153,7 +171,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // 2. Server-side auto-assign check if past deadline
+    // 2. Server-side auto-assign check if past team selection deadline
     if (Date.now() >= config.deadlineMs && !auto_assigned) {
       const assigned = new Set(config.leaders);
       Object.values(rosters).flat().forEach(name => {
@@ -161,7 +179,6 @@ export default async function handler(req, res) {
       });
 
       const remaining = config.allStudents.filter(s => !assigned.has(s));
-      // Shuffle remaining students
       for (let i = remaining.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
@@ -187,60 +204,77 @@ export default async function handler(req, res) {
       `;
     }
 
-    // 3. Handle GET request (sync state to clients)
+    // 3. Handle GET request (sync rosters + open ideas to clients)
     if (req.method === 'GET') {
-      return res.status(200).json({ phase: phaseId, rosters, autoAssigned: auto_assigned });
+      return res.status(200).json({
+        phase: phaseId,
+        rosters,
+        ideas,
+        autoAssigned: auto_assigned,
+        ideaClosed: Date.now() >= IDEA_DEADLINE_MS
+      });
     }
 
-    // 4. Handle POST request (save updated roster)
+    // 4. Handle POST request (single-team idea submission / overwrite with revision history)
     if (req.method === 'POST') {
-      if (auto_assigned || Date.now() >= config.deadlineMs) {
-        return res.status(403).json({ error: 'Allocation window is closed and locked.' });
-      }
-
-      const incoming = req.body.rosters;
-      if (!incoming || typeof incoming !== 'object') {
-        return res.status(400).json({ error: 'Invalid roster payload.' });
-      }
-
-      // Enforce locked slots if any
-      for (const [leader, lockedMembers] of Object.entries(config.lockedSlots)) {
-        lockedMembers.forEach((member, idx) => {
-          incoming[leader][idx] = member;
+      if (Date.now() >= IDEA_DEADLINE_MS) {
+        return res.status(403).json({
+          error: 'Idea submission window closed on Dec 3, 11:59 PM. Please consult the Department of Mathematics.'
         });
       }
 
-      // Validate student names & prevent duplicate assignments across teams
-      const validSet = new Set(config.allStudents);
-      const seen = new Set(config.leaders);
+      const { leader, title, description, updatedBy } = req.body || {};
 
-      for (const leader of config.leaders) {
-        const expected = config.slotCounts[leader];
-        if (!Array.isArray(incoming[leader]) || incoming[leader].length !== expected) {
-          return res.status(400).json({ error: `Invalid slot count for ${leader}.` });
-        }
-        for (let i = 0; i < expected; i++) {
-          const val = incoming[leader][i];
-          if (val) {
-            if (!validSet.has(val)) {
-              return res.status(400).json({ error: `${val} is not in the Phase ${phaseId} student list.` });
-            }
-            if (seen.has(val)) {
-              return res.status(400).json({ error: `${val} is already assigned to another team.` });
-            }
-            seen.add(val);
-          }
-        }
+      if (!leader || !config.leaders.includes(leader)) {
+        return res.status(400).json({ error: 'Invalid team leader selected.' });
       }
 
-      await sql`
+      const cleanTitle = typeof title === 'string' ? title.trim() : '';
+      const cleanDescription = typeof description === 'string' ? description.trim() : '';
+      const cleanEditor = typeof updatedBy === 'string' ? updatedBy.trim() : '';
+
+      if (!cleanTitle || !cleanDescription) {
+        return res.status(400).json({ error: 'Both short model title and description are required.' });
+      }
+
+      const nowIso = new Date().toISOString();
+      const existing = ideas[leader];
+      const history = Array.isArray(existing?.history) ? [...existing.history] : [];
+
+      if (existing && existing.title) {
+        history.push({
+          title: existing.title,
+          description: existing.description || '',
+          updatedBy: existing.updatedBy || '',
+          updatedAt: existing.updatedAt || nowIso
+        });
+      }
+
+      const nextEntry = {
+        title: cleanTitle,
+        description: cleanDescription,
+        updatedBy: cleanEditor,
+        updatedAt: nowIso,
+        history
+      };
+
+      // Atomically merge only this leader's idea key in PostgreSQL so concurrent edits across teams never overwrite each other
+      const patch = JSON.stringify({ [leader]: nextEntry });
+      const updatedRows = await sql`
         UPDATE team_allocations
-        SET rosters = ${JSON.stringify(incoming)}::jsonb,
+        SET ideas = COALESCE(ideas, '{}'::jsonb) || ${patch}::jsonb,
             updated_at = NOW()
         WHERE id = ${phaseId}
+        RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, auto_assigned
       `;
 
-      return res.status(200).json({ phase: phaseId, rosters: incoming, autoAssigned: false });
+      const updated = updatedRows[0];
+      return res.status(200).json({
+        phase: phaseId,
+        rosters: updated.rosters,
+        ideas: updated.ideas,
+        autoAssigned: updated.auto_assigned
+      });
     }
 
     return res.status(405).json({ error: 'Method not allowed' });
