@@ -4,6 +4,7 @@ const DEFAULT_PIN = "890";
 
 const DEFAULT_GLOBAL_SETTINGS = {
   ideaDeadlineIso: "2026-12-02T23:59:00+05:30",
+  noDeadline: false,
   modelSubmissionLabel: "Dec 15",
   exhibitionDatesLabel: "Jan 6 – Jan 10",
   bannerEnabled: false,
@@ -163,6 +164,7 @@ function normalizeGlobalSettings(raw) {
     ideaDeadlineIso: typeof raw.ideaDeadlineIso === 'string' && raw.ideaDeadlineIso
       ? raw.ideaDeadlineIso
       : DEFAULT_GLOBAL_SETTINGS.ideaDeadlineIso,
+    noDeadline: Boolean(raw.noDeadline),
     modelSubmissionLabel: typeof raw.modelSubmissionLabel === 'string' && raw.modelSubmissionLabel.trim()
       ? raw.modelSubmissionLabel.trim()
       : DEFAULT_GLOBAL_SETTINGS.modelSubmissionLabel,
@@ -325,7 +327,9 @@ export default async function handler(req, res) {
     }
 
     const ideaDeadlineMs = new Date(globalSettings.ideaDeadlineIso).getTime();
-    const isIdeaClosed = Number.isFinite(ideaDeadlineMs) ? Date.now() >= ideaDeadlineMs : false;
+    const isIdeaClosed = globalSettings.noDeadline
+      ? false
+      : (Number.isFinite(ideaDeadlineMs) ? Date.now() >= ideaDeadlineMs : false);
 
     // 4. Handle GET request
     if (req.method === 'GET') {

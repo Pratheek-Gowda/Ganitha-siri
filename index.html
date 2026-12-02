@@ -149,9 +149,21 @@
               id="ideaTitleInput"
               type="text"
               required
+              oninput="checkSimilarIdeas()"
               placeholder="Enter a short title for your working model..."
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
             />
+          </div>
+
+          <!-- Real-Time Cross-Cohort Duplicate / Similar Idea Warning -->
+          <div id="similarIdeaWarningBox" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 space-y-1.5">
+            <div class="font-bold flex items-center gap-1.5 text-amber-900">
+              <span>⚠️ Similar Model Idea Detected Across Cohorts</span>
+            </div>
+            <ul id="similarIdeaList" class="space-y-1 pl-4 list-disc text-amber-900/90"></ul>
+            <div class="text-[11px] text-amber-800 pt-0.5">
+              You are still permitted to submit if your approach or working mechanism is unique.
+            </div>
           </div>
 
           <div>
@@ -162,6 +174,7 @@
               id="ideaDescInput"
               rows="4"
               required
+              oninput="checkSimilarIdeas()"
               placeholder="Describe how your model works and the mathematical/scientific concept it demonstrates..."
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
             ></textarea>
@@ -604,9 +617,17 @@
               <div class="space-y-4 p-4 rounded-xl bg-stone-50 border border-stone-200">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Deadlines &amp; Event Labels</h3>
 
-                <div>
+                <label class="flex items-center gap-2.5 cursor-pointer bg-white p-2.5 rounded-xl border border-slate-200">
+                  <input id="adminNoDeadlineInput" type="checkbox" onchange="toggleAdminDeadlineInput()" class="w-4 h-4 accent-[#6b1422]" />
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-800">Remove Idea Deadline (Always Open)</div>
+                    <div class="text-[11px] text-slate-500">Students can submit &amp; edit ideas anytime with no cutoff</div>
+                  </div>
+                </label>
+
+                <div id="adminDeadlineFieldWrap">
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Idea Submission &amp; Edit Cutoff (IST)</label>
-                  <input id="adminIdeaDeadlineInput" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
+                  <input id="adminIdeaDeadlineInput" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white disabled:opacity-50" />
                   <p class="text-[11px] text-slate-500 mt-1">Students can freely submit/edit ideas until this date &amp; time.</p>
                 </div>
 
@@ -752,6 +773,7 @@
 
     let globalSettings = {
       ideaDeadlineIso: "2026-12-02T23:59:00+05:30",
+      noDeadline: false,
       modelSubmissionLabel: "Dec 15",
       exhibitionDatesLabel: "Jan 6 – Jan 10",
       bannerEnabled: false,
@@ -874,7 +896,87 @@
     }
 
     function isIdeaEditingClosed() {
+      if (globalSettings.noDeadline) return false;
       return Date.now() >= getIdeaDeadlineMs();
+    }
+
+    const STOP_WORDS = new Set([
+      "the", "and", "for", "with", "using", "model", "working", "math", "maths",
+      "mathematics", "based", "project", "demonstration", "system", "from", "into",
+      "how", "its", "are", "was", "that", "this", "which", "concept", "application"
+    ]);
+
+    function extractKeywords(text) {
+      return Array.from(new Set(
+        String(text || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
+      ));
+    }
+
+    function checkSimilarIdeas() {
+      const box = document.getElementById("similarIdeaWarningBox");
+      const list = document.getElementById("similarIdeaList");
+      if (!box || !list) return;
+
+      const rawTitle = (document.getElementById("ideaTitleInput").value || "").trim();
+      const rawDesc = (document.getElementById("ideaDescInput").value || "").trim();
+      const inputTitleLower = rawTitle.toLowerCase();
+      const inputKeywords = extractKeywords(`${rawTitle} ${rawDesc}`);
+
+      if (inputTitleLower.length < 3 && inputKeywords.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const matches = [];
+      for (const pid of [1, 2]) {
+        const cfg = phaseConfigs[pid];
+        const meta = PHASE_META[pid];
+        const ideas = ideasByPhase[pid] || {};
+
+        cfg.leaders.forEach((leader, idx) => {
+          // Skip the student's own team
+          if (pid === activePhase && leader === editingLeader) return;
+          const entry = ideas[leader];
+          if (!entry || !entry.title) return;
+
+          const existingTitleLower = entry.title.trim().toLowerCase();
+          const existingKeywords = extractKeywords(`${entry.title} ${entry.description || ""}`);
+          const shared = inputKeywords.filter((kw) => existingKeywords.includes(kw));
+
+          const isExactOrSubTitle =
+            inputTitleLower.length >= 4 &&
+            (existingTitleLower.includes(inputTitleLower) || inputTitleLower.includes(existingTitleLower));
+
+          if (isExactOrSubTitle || shared.length >= 1) {
+            matches.push({
+              cohort: meta.yearLabel,
+              groupNum: idx + 1,
+              leader,
+              title: entry.title,
+              shared,
+              exact: isExactOrSubTitle
+            });
+          }
+        });
+      }
+
+      if (matches.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      list.innerHTML = matches.slice(0, 4).map((m) => {
+        const reason = m.exact
+          ? "matching title"
+          : `shared keyword${m.shared.length > 1 ? "s" : ""}: ${m.shared.slice(0, 3).map(escapeHtml).join(", ")}`;
+        return `<li><strong>${escapeHtml(m.cohort)} • Group ${m.groupNum} (${escapeHtml(m.leader)})</strong>: "${escapeHtml(m.title)}" <span class="text-amber-700">(${reason})</span></li>`;
+      }).join("");
+
+      box.classList.remove("hidden");
     }
 
     function openYearGateModal() {
@@ -894,12 +996,15 @@
     function updateYearGateStats() {
       const c2 = phaseConfigs[2];
       const c1 = phaseConfigs[1];
+      const cutoffDisplay = globalSettings.noDeadline
+        ? "No Cutoff (Always Open)"
+        : formatShortDeadline(globalSettings.ideaDeadlineIso);
       document.getElementById("yearGateDates").textContent = `Alva's Nudisiri Virasat • ${globalSettings.exhibitionDatesLabel}`;
       document.getElementById("gatePhase2Badge").textContent = `${c2.leaders.length} Teams`;
       document.getElementById("gatePhase2Sub").textContent = `${c2.allStudents.length} Students`;
       document.getElementById("gatePhase1Badge").textContent = `${c1.leaders.length} Teams`;
       document.getElementById("gatePhase1Sub").textContent = `${c1.allStudents.length} Students`;
-      document.getElementById("gateCutoffText").textContent = formatShortDeadline(globalSettings.ideaDeadlineIso);
+      document.getElementById("gateCutoffText").textContent = cutoffDisplay;
       document.getElementById("gateModelText").textContent = globalSettings.modelSubmissionLabel;
       document.getElementById("gateExpoText").textContent = globalSettings.exhibitionDatesLabel;
     }
@@ -955,6 +1060,7 @@
       const modal = document.getElementById("ideaEditModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      checkSimilarIdeas();
       setTimeout(() => document.getElementById("ideaTitleInput").focus(), 40);
     }
 
@@ -1146,7 +1252,8 @@
     function render() {
       const cfg = phaseConfigs[activePhase];
       const meta = PHASE_META[activePhase];
-      const cutoffStr = formatShortDeadline(globalSettings.ideaDeadlineIso);
+      const noDeadline = Boolean(globalSettings.noDeadline);
+      const cutoffStr = noDeadline ? "No Deadline" : formatShortDeadline(globalSettings.ideaDeadlineIso);
 
       // Update tabs
       const tab2 = document.getElementById("tabPhase2");
@@ -1160,14 +1267,16 @@
 
       // Header & Footer labels
       document.getElementById("headerSubtitle").innerHTML =
-        `${escapeHtml(globalSettings.exhibitionDatesLabel)} • ${escapeHtml(meta.fullLabel)} • ${cfg.leaders.length} Groups • Idea Cutoff: <strong>${escapeHtml(cutoffStr)}</strong> • Model: <strong>${escapeHtml(globalSettings.modelSubmissionLabel)}</strong>`;
-      document.getElementById("countdownLabel").textContent = `Idea Edit Cutoff (${cutoffStr}):`;
+        `${escapeHtml(globalSettings.exhibitionDatesLabel)} • ${escapeHtml(meta.fullLabel)} • ${cfg.leaders.length} Groups • Idea Submission: <strong>${escapeHtml(cutoffStr)}</strong> • Model: <strong>${escapeHtml(globalSettings.modelSubmissionLabel)}</strong>`;
+      document.getElementById("countdownLabel").textContent = noDeadline
+        ? "Idea Submission Status:"
+        : `Idea Edit Cutoff (${cutoffStr}):`;
       document.getElementById("cohortStat").innerHTML =
         `${escapeHtml(meta.yearLabel)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(meta.phaseLabel)})</span>`;
       document.getElementById("modelDeadlineStat").innerHTML =
         `${escapeHtml(globalSettings.modelSubmissionLabel)} <span class="text-xs font-normal text-slate-500">(Final)</span>`;
       document.getElementById("footerTimelineText").textContent =
-        `Idea Edit Cutoff: ${cutoffStr} • Working Model: ${globalSettings.modelSubmissionLabel} • Exhibition: ${globalSettings.exhibitionDatesLabel}`;
+        `Idea Submission: ${cutoffStr} • Working Model: ${globalSettings.modelSubmissionLabel} • Exhibition: ${globalSettings.exhibitionDatesLabel}`;
 
       // Custom Global Banner
       const customBanner = document.getElementById("customGlobalBanner");
@@ -1198,14 +1307,22 @@
       const banner = document.getElementById("statusBanner");
       const bannerText = document.getElementById("statusBannerText");
       const pill = document.getElementById("lockStatePill");
+      const timerEl = document.getElementById("countdownTimer");
 
-      if (closed) {
+      if (noDeadline) {
+        banner.classList.add("hidden");
+        timerEl.classList.add("hidden");
+        pill.textContent = "Always Open (No Cutoff)";
+        pill.className = "px-2 py-0.5 rounded bg-emerald-400 text-[#4a0e17] font-bold";
+      } else if (closed) {
+        timerEl.classList.remove("hidden");
         banner.classList.remove("hidden");
         bannerText.textContent =
           `The ${cutoffStr} idea submission cutoff has passed. For any changes, please consult the Department of Mathematics. Working model submission: ${globalSettings.modelSubmissionLabel}.`;
         pill.textContent = "Consult Dept";
         pill.className = "px-2 py-0.5 rounded bg-rose-500 text-white font-bold";
       } else {
+        timerEl.classList.remove("hidden");
         banner.classList.add("hidden");
         pill.textContent = "Open";
         pill.className = "px-2 py-0.5 rounded bg-amber-400 text-[#4a0e17] font-bold";
@@ -1345,9 +1462,14 @@
     }
 
     function updateCountdown() {
-      const diff = getIdeaDeadlineMs() - Date.now();
       const timerEl = document.getElementById("countdownTimer");
+      if (globalSettings.noDeadline) {
+        timerEl.classList.add("hidden");
+        return;
+      }
+      timerEl.classList.remove("hidden");
 
+      const diff = getIdeaDeadlineMs() - Date.now();
       if (diff <= 0) {
         timerEl.textContent = "00d : 00h : 00m : 00s";
         return;
@@ -1934,17 +2056,27 @@
       }
     }
 
-    // --- Admin Tab 4: Global Settings ---
     function isoToIstDatetimeLocal(isoString) {
-      const date = new Date(isoString);
-      if (Number.isNaN(date.getTime())) return "2026-12-02T23:59";
-      // Convert to IST (+05:30)
-      const istMs = date.getTime() + 5.5 * 60 * 60 * 1000;
-      return new Date(istMs).toISOString().slice(0, 16);
+      if (!isoString) return "2026-12-02T23:59";
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return "2026-12-02T23:59";
+      const istMs = d.getTime() + (5.5 * 60 * 60 * 1000);
+      const istDate = new Date(istMs);
+      return istDate.toISOString().slice(0, 16);
+    }
+
+    function toggleAdminDeadlineInput() {
+      const noDeadline = document.getElementById("adminNoDeadlineInput").checked;
+      const dtInput = document.getElementById("adminIdeaDeadlineInput");
+      const wrap = document.getElementById("adminDeadlineFieldWrap");
+      dtInput.disabled = noDeadline;
+      wrap.classList.toggle("opacity-50", noDeadline);
     }
 
     function populateGlobalSettingsForm() {
+      document.getElementById("adminNoDeadlineInput").checked = Boolean(globalSettings.noDeadline);
       document.getElementById("adminIdeaDeadlineInput").value = isoToIstDatetimeLocal(globalSettings.ideaDeadlineIso);
+      toggleAdminDeadlineInput();
       document.getElementById("adminModelLabelInput").value = globalSettings.modelSubmissionLabel || "";
       document.getElementById("adminExpoLabelInput").value = globalSettings.exhibitionDatesLabel || "";
       document.getElementById("adminBannerEnabledInput").checked = Boolean(globalSettings.bannerEnabled);
@@ -1954,11 +2086,13 @@
     }
 
     async function adminSaveGlobalSettings() {
+      const noDeadline = document.getElementById("adminNoDeadlineInput").checked;
       const rawDt = document.getElementById("adminIdeaDeadlineInput").value;
       const ideaDeadlineIso = rawDt ? `${rawDt}:00+05:30` : globalSettings.ideaDeadlineIso;
       const nextPin = document.getElementById("adminNewPinInput").value.trim() || adminPinSession;
 
       const payload = {
+        noDeadline,
         ideaDeadlineIso,
         modelSubmissionLabel: document.getElementById("adminModelLabelInput").value.trim() || "Dec 15",
         exhibitionDatesLabel: document.getElementById("adminExpoLabelInput").value.trim() || "Jan 6 – Jan 10",
