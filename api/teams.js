@@ -1,9 +1,18 @@
 import { neon } from '@neondatabase/serverless';
 
-// Idea submission / editing cutoff: December 2, 2026 at 11:59:00 PM IST (+05:30)
-const IDEA_DEADLINE_MS = new Date('2026-12-02T23:59:00+05:30').getTime();
+const DEFAULT_PIN = "890";
 
-const PHASES = {
+const DEFAULT_GLOBAL_SETTINGS = {
+  ideaDeadlineIso: "2026-12-02T23:59:00+05:30",
+  modelSubmissionLabel: "Dec 15",
+  exhibitionDatesLabel: "Jan 6 – Jan 10",
+  bannerEnabled: false,
+  bannerText: "",
+  bannerType: "amber",
+  adminPin: DEFAULT_PIN
+};
+
+const DEFAULT_PHASES = {
   1: {
     leaders: [
       "PRATHEEK",
@@ -34,7 +43,7 @@ const PHASES = {
     lockedSlots: {
       "PRATHEEK": ["NISHITH", "SANT SIDDAPPA METAGUDDA", "SHRIPAD"]
     },
-    deadlineMs: new Date('2026-11-25T23:59:00+05:30').getTime()
+    deadlineIso: "2026-11-25T23:59:00+05:30"
   },
   2: {
     leaders: [
@@ -100,16 +109,16 @@ const PHASES = {
       "SHREEYAJITH BHAT M R": 5
     },
     lockedSlots: {},
-    deadlineMs: new Date('2026-11-30T23:59:00+05:30').getTime()
+    deadlineIso: "2026-11-30T23:59:00+05:30"
   }
 };
 
 function createDefaultRosters(config) {
   const rosters = {};
   for (const leader of config.leaders) {
-    const count = config.slotCounts[leader];
+    const count = config.slotCounts[leader] ?? 4;
     const arr = Array(count).fill(null);
-    const locked = config.lockedSlots[leader] || [];
+    const locked = (config.lockedSlots && config.lockedSlots[leader]) || [];
     locked.forEach((member, idx) => {
       if (idx < count) arr[idx] = member;
     });
@@ -118,132 +127,172 @@ function createDefaultRosters(config) {
   return rosters;
 }
 
+function normalizePhaseConfig(rawConfig, phaseId) {
+  const fallback = DEFAULT_PHASES[phaseId];
+  if (!rawConfig || typeof rawConfig !== 'object' || !Array.isArray(rawConfig.leaders)) {
+    return JSON.parse(JSON.stringify(fallback));
+  }
+  const leaders = rawConfig.leaders.filter(l => typeof l === 'string' && l.trim()).map(l => l.trim());
+  const allStudents = Array.isArray(rawConfig.allStudents)
+    ? rawConfig.allStudents.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim())
+    : [...fallback.allStudents];
+  const slotCounts = {};
+  for (const leader of leaders) {
+    const count = Number(rawConfig.slotCounts?.[leader]);
+    slotCounts[leader] = Number.isFinite(count) && count >= 0 && count <= 20 ? count : 4;
+  }
+  const lockedSlots = rawConfig.lockedSlots && typeof rawConfig.lockedSlots === 'object' ? rawConfig.lockedSlots : {};
+  const deadlineIso = typeof rawConfig.deadlineIso === 'string' && rawConfig.deadlineIso
+    ? rawConfig.deadlineIso
+    : fallback.deadlineIso;
+
+  return {
+    leaders,
+    allStudents,
+    slotCounts,
+    lockedSlots,
+    deadlineIso
+  };
+}
+
+function normalizeGlobalSettings(raw) {
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_GLOBAL_SETTINGS };
+  }
+  return {
+    ideaDeadlineIso: typeof raw.ideaDeadlineIso === 'string' && raw.ideaDeadlineIso
+      ? raw.ideaDeadlineIso
+      : DEFAULT_GLOBAL_SETTINGS.ideaDeadlineIso,
+    modelSubmissionLabel: typeof raw.modelSubmissionLabel === 'string' && raw.modelSubmissionLabel.trim()
+      ? raw.modelSubmissionLabel.trim()
+      : DEFAULT_GLOBAL_SETTINGS.modelSubmissionLabel,
+    exhibitionDatesLabel: typeof raw.exhibitionDatesLabel === 'string' && raw.exhibitionDatesLabel.trim()
+      ? raw.exhibitionDatesLabel.trim()
+      : DEFAULT_GLOBAL_SETTINGS.exhibitionDatesLabel,
+    bannerEnabled: Boolean(raw.bannerEnabled),
+    bannerText: typeof raw.bannerText === 'string' ? raw.bannerText : "",
+    bannerType: ["amber", "rose", "emerald", "sky"].includes(raw.bannerType) ? raw.bannerType : "amber",
+    adminPin: typeof raw.adminPin === 'string' && raw.adminPin.trim() ? raw.adminPin.trim() : DEFAULT_PIN
+  };
+}
+
+function stripPinForPublic(settings) {
+  const { adminPin, ...publicSettings } = settings;
+  return publicSettings;
+}
+
 export default async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
   const phaseParam = Number(req.query?.phase || req.body?.phase || 2);
   const phaseId = phaseParam === 1 ? 1 : 2;
-  const config = PHASES[phaseId];
 
   try {
-    // Ensure the ideas JSONB column exists on team_allocations
+    // Ensure schema columns exist
+    await sql`
+      CREATE TABLE IF NOT EXISTS team_allocations (
+        id INTEGER PRIMARY KEY,
+        rosters JSONB NOT NULL DEFAULT '{}'::jsonb,
+        auto_assigned BOOLEAN NOT NULL DEFAULT FALSE,
+        ideas JSONB DEFAULT '{}'::jsonb,
+        config JSONB DEFAULT NULL,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `;
+
     await sql`
       ALTER TABLE team_allocations
       ADD COLUMN IF NOT EXISTS ideas JSONB DEFAULT '{}'::jsonb
     `;
 
-    // 1. Fetch current state from Neon (auto-initialize row if missing)
+    await sql`
+      ALTER TABLE team_allocations
+      ADD COLUMN IF NOT EXISTS config JSONB DEFAULT NULL
+    `;
+
+    // 1. Load or initialize Global Settings row (id = 0)
+    let globalRows = await sql`
+      SELECT config
+      FROM team_allocations
+      WHERE id = 0
+    `;
+
+    if (globalRows.length === 0) {
+      await sql`
+        INSERT INTO team_allocations (id, rosters, auto_assigned, ideas, config, updated_at)
+        VALUES (0, '{}'::jsonb, FALSE, '{}'::jsonb, ${JSON.stringify(DEFAULT_GLOBAL_SETTINGS)}::jsonb, NOW())
+        ON CONFLICT (id) DO NOTHING
+      `;
+      globalRows = await sql`SELECT config FROM team_allocations WHERE id = 0`;
+    }
+
+    let globalSettings = normalizeGlobalSettings(globalRows[0]?.config);
+
+    // 2. Load or initialize requested Phase row (id = 1 or 2)
     let rows = await sql`
-      SELECT rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas
+      SELECT rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas, config
       FROM team_allocations
       WHERE id = ${phaseId}
     `;
 
     if (rows.length === 0) {
-      const initialRosters = createDefaultRosters(config);
+      const defaultCfg = DEFAULT_PHASES[phaseId];
+      const initialRosters = createDefaultRosters(defaultCfg);
       await sql`
-        INSERT INTO team_allocations (id, rosters, auto_assigned, ideas, updated_at)
-        VALUES (${phaseId}, ${JSON.stringify(initialRosters)}::jsonb, FALSE, '{}'::jsonb, NOW())
+        INSERT INTO team_allocations (id, rosters, auto_assigned, ideas, config, updated_at)
+        VALUES (${phaseId}, ${JSON.stringify(initialRosters)}::jsonb, FALSE, '{}'::jsonb, ${JSON.stringify(defaultCfg)}::jsonb, NOW())
         ON CONFLICT (id) DO NOTHING
       `;
       rows = await sql`
-        SELECT rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas
+        SELECT rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas, config
         FROM team_allocations
         WHERE id = ${phaseId}
       `;
     }
 
-    let { rosters, auto_assigned, ideas } = rows[0];
-    if (!ideas || typeof ideas !== 'object') {
-      ideas = {};
-    }
+    let { rosters, auto_assigned, ideas, config: rawPhaseConfig } = rows[0];
+    if (!ideas || typeof ideas !== 'object') ideas = {};
+    if (!rosters || typeof rosters !== 'object') rosters = {};
 
-    // Migrate legacy Phase 1 leader key from AMINA FATHIMA -> ANANYA if present in Neon
-    if (phaseId === 1 && rosters["AMINA FATHIMA"] && !rosters["ANANYA"]) {
-      rosters["ANANYA"] = rosters["AMINA FATHIMA"].map(m =>
-        m === "ANANYA" ? "AMINA FATHIMA" : m
-      );
-      delete rosters["AMINA FATHIMA"];
+    let config = normalizePhaseConfig(rawPhaseConfig, phaseId);
 
-      if (ideas["AMINA FATHIMA"] && !ideas["ANANYA"]) {
-        ideas["ANANYA"] = ideas["AMINA FATHIMA"];
-        delete ideas["AMINA FATHIMA"];
-      }
-
+    // Backfill config column in DB if it was NULL from older schema
+    if (!rawPhaseConfig) {
       await sql`
         UPDATE team_allocations
-        SET rosters = ${JSON.stringify(rosters)}::jsonb,
-            ideas = ${JSON.stringify(ideas)}::jsonb,
-            updated_at = NOW()
-        WHERE id = 1
+        SET config = ${JSON.stringify(config)}::jsonb
+        WHERE id = ${phaseId}
       `;
     }
 
-    // Ensure KAUSHAL is in ANANYA's group and AMINA FATHIMA is in AYISHA ZAHEERA S P's group (Phase 1)
-    if (phaseId === 1) {
-      let rosterAdjusted = false;
-      const zaheeraLeader = "AYISHA ZAHEERA S P";
-      const ananyaLeader = "ANANYA";
-
-      // Remove KAUSHAL and AMINA FATHIMA from any other group first
-      for (const leader of config.leaders) {
-        if (!Array.isArray(rosters[leader])) continue;
-        rosters[leader] = rosters[leader].map(member => {
-          if (leader !== ananyaLeader && member === "KAUSHAL") {
-            rosterAdjusted = true;
-            return null;
-          }
-          if (leader !== zaheeraLeader && member === "AMINA FATHIMA") {
-            rosterAdjusted = true;
-            return null;
-          }
-          return member;
-        });
-      }
-
-      // Place KAUSHAL in ANANYA's group
-      if (Array.isArray(rosters[ananyaLeader]) && !rosters[ananyaLeader].includes("KAUSHAL")) {
-        const emptyIdx = rosters[ananyaLeader].indexOf(null);
-        if (emptyIdx !== -1) {
-          rosters[ananyaLeader][emptyIdx] = "KAUSHAL";
-          rosterAdjusted = true;
-        }
-      }
-
-      // Place AMINA FATHIMA in AYISHA ZAHEERA S P's group
-      if (Array.isArray(rosters[zaheeraLeader]) && !rosters[zaheeraLeader].includes("AMINA FATHIMA")) {
-        const emptyIdx = rosters[zaheeraLeader].indexOf(null);
-        if (emptyIdx !== -1) {
-          rosters[zaheeraLeader][emptyIdx] = "AMINA FATHIMA";
-          rosterAdjusted = true;
-        }
-      }
-
-      if (rosterAdjusted) {
-        await sql`
-          UPDATE team_allocations
-          SET rosters = ${JSON.stringify(rosters)}::jsonb,
-              updated_at = NOW()
-          WHERE id = 1
-        `;
-      }
-    }
-
-    // Normalize roster lengths
+    // Normalize roster arrays to match config leaders & slotCounts
+    let rosterNormalized = false;
+    const cleanRosters = {};
     for (const leader of config.leaders) {
-      const expected = config.slotCounts[leader];
-      if (!Array.isArray(rosters[leader])) {
-        rosters[leader] = Array(expected).fill(null);
-      } else if (rosters[leader].length !== expected) {
-        const resized = Array(expected).fill(null);
-        for (let i = 0; i < Math.min(expected, rosters[leader].length); i++) {
-          resized[i] = rosters[leader][i];
-        }
-        rosters[leader] = resized;
+      const expected = config.slotCounts[leader] ?? 4;
+      const existingArr = Array.isArray(rosters[leader]) ? rosters[leader] : [];
+      if (!Array.isArray(rosters[leader]) || existingArr.length !== expected) {
+        rosterNormalized = true;
       }
+      const resized = Array(expected).fill(null);
+      for (let i = 0; i < Math.min(expected, existingArr.length); i++) {
+        resized[i] = existingArr[i] || null;
+      }
+      cleanRosters[leader] = resized;
+    }
+    rosters = cleanRosters;
+
+    if (rosterNormalized) {
+      await sql`
+        UPDATE team_allocations
+        SET rosters = ${JSON.stringify(rosters)}::jsonb,
+            updated_at = NOW()
+        WHERE id = ${phaseId}
+      `;
     }
 
-    // 2. Server-side auto-assign check if past team selection deadline
-    if (Date.now() >= config.deadlineMs && !auto_assigned) {
+    // 3. Server-side auto-assign check if past team selection deadline
+    const phaseDeadlineMs = new Date(config.deadlineIso).getTime();
+    if (Number.isFinite(phaseDeadlineMs) && Date.now() >= phaseDeadlineMs && !auto_assigned) {
       const assigned = new Set(config.leaders);
       Object.values(rosters).flat().forEach(name => {
         if (name) assigned.add(name);
@@ -257,7 +306,7 @@ export default async function handler(req, res) {
 
       let idx = 0;
       for (const leader of config.leaders) {
-        const slotCount = config.slotCounts[leader];
+        const slotCount = config.slotCounts[leader] ?? 4;
         for (let slot = 0; slot < slotCount; slot++) {
           if (!rosters[leader][slot] && idx < remaining.length) {
             rosters[leader][slot] = remaining[idx++];
@@ -275,26 +324,244 @@ export default async function handler(req, res) {
       `;
     }
 
-    // 3. Handle GET request (sync rosters + open ideas to clients)
+    const ideaDeadlineMs = new Date(globalSettings.ideaDeadlineIso).getTime();
+    const isIdeaClosed = Number.isFinite(ideaDeadlineMs) ? Date.now() >= ideaDeadlineMs : false;
+
+    // 4. Handle GET request
     if (req.method === 'GET') {
       return res.status(200).json({
         phase: phaseId,
         rosters,
         ideas,
+        config,
+        settings: stripPinForPublic(globalSettings),
         autoAssigned: auto_assigned,
-        ideaClosed: Date.now() >= IDEA_DEADLINE_MS
+        ideaClosed: isIdeaClosed
       });
     }
 
-    // 4. Handle POST request (single-team idea submission / overwrite with revision history)
+    // 5. Handle POST request
     if (req.method === 'POST') {
-      if (Date.now() >= IDEA_DEADLINE_MS) {
+      const body = req.body || {};
+      const action = body.action || 'save_idea';
+
+      // --- ADMIN ACTIONS (Protected by PIN) ---
+      if (action.startsWith('admin_')) {
+        const providedPin = String(body.pin || '').trim();
+        if (!providedPin || providedPin !== globalSettings.adminPin) {
+          return res.status(401).json({ error: 'Invalid Admin PIN.' });
+        }
+
+        // Verify PIN & load full admin state for both phases
+        if (action === 'admin_auth') {
+          const allPhaseRows = await sql`
+            SELECT id, rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas, config
+            FROM team_allocations
+            WHERE id IN (1, 2)
+          `;
+          const phasesPayload = {};
+          for (const pid of [1, 2]) {
+            const row = allPhaseRows.find(r => r.id === pid);
+            const pCfg = normalizePhaseConfig(row?.config, pid);
+            phasesPayload[pid] = {
+              rosters: row?.rosters || createDefaultRosters(pCfg),
+              ideas: row?.ideas || {},
+              config: pCfg,
+              autoAssigned: Boolean(row?.auto_assigned)
+            };
+          }
+          return res.status(200).json({
+            ok: true,
+            settings: globalSettings,
+            phases: phasesPayload
+          });
+        }
+
+        // Save Global Settings (Deadlines, Banner, Labels, Admin PIN)
+        if (action === 'admin_save_settings') {
+          const nextSettings = normalizeGlobalSettings({
+            ...globalSettings,
+            ...(body.settings || {})
+          });
+
+          await sql`
+            UPDATE team_allocations
+            SET config = ${JSON.stringify(nextSettings)}::jsonb,
+                updated_at = NOW()
+            WHERE id = 0
+          `;
+
+          return res.status(200).json({
+            ok: true,
+            settings: nextSettings
+          });
+        }
+
+        // Save Phase Configuration (Leaders, Students, Slot Counts, Phase Deadline)
+        if (action === 'admin_save_phase_config') {
+          const nextConfig = normalizePhaseConfig(body.config, phaseId);
+          const nextRosters = {};
+
+          for (const leader of nextConfig.leaders) {
+            const count = nextConfig.slotCounts[leader] ?? 4;
+            const prevArr = Array.isArray(rosters[leader]) ? rosters[leader] : [];
+            const arr = Array(count).fill(null);
+            for (let i = 0; i < Math.min(count, prevArr.length); i++) {
+              arr[i] = prevArr[i] || null;
+            }
+            nextRosters[leader] = arr;
+          }
+
+          // Keep ideas for existing leaders; preserve legacy ideas if leader still exists
+          const nextIdeas = {};
+          for (const leader of nextConfig.leaders) {
+            if (ideas[leader]) {
+              nextIdeas[leader] = ideas[leader];
+            }
+          }
+
+          const updatedRows = await sql`
+            UPDATE team_allocations
+            SET config = ${JSON.stringify(nextConfig)}::jsonb,
+                rosters = ${JSON.stringify(nextRosters)}::jsonb,
+                ideas = ${JSON.stringify(nextIdeas)}::jsonb,
+                updated_at = NOW()
+            WHERE id = ${phaseId}
+            RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, config, auto_assigned
+          `;
+
+          const updated = updatedRows[0];
+          return res.status(200).json({
+            ok: true,
+            phase: phaseId,
+            rosters: updated.rosters,
+            ideas: updated.ideas,
+            config: updated.config,
+            autoAssigned: updated.auto_assigned
+          });
+        }
+
+        // Save Full Phase Rosters (Manual member assignments / swaps / auto-fill / clear)
+        if (action === 'admin_save_rosters') {
+          const incomingRosters = body.rosters || {};
+          const validatedRosters = {};
+
+          for (const leader of config.leaders) {
+            const count = config.slotCounts[leader] ?? 4;
+            const arr = Array.isArray(incomingRosters[leader]) ? incomingRosters[leader] : [];
+            const cleanArr = Array(count).fill(null);
+            for (let i = 0; i < Math.min(count, arr.length); i++) {
+              cleanArr[i] = arr[i] && typeof arr[i] === 'string' ? arr[i].trim() : null;
+            }
+            validatedRosters[leader] = cleanArr;
+          }
+
+          const updatedRows = await sql`
+            UPDATE team_allocations
+            SET rosters = ${JSON.stringify(validatedRosters)}::jsonb,
+                auto_assigned = ${Boolean(body.autoAssigned ?? auto_assigned)},
+                updated_at = NOW()
+            WHERE id = ${phaseId}
+            RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, config, auto_assigned
+          `;
+
+          const updated = updatedRows[0];
+          return res.status(200).json({
+            ok: true,
+            phase: phaseId,
+            rosters: updated.rosters,
+            ideas: updated.ideas,
+            config: updated.config,
+            autoAssigned: updated.auto_assigned
+          });
+        }
+
+        // Admin Edit or Delete a Team's Idea (Bypasses Dec 2 Deadline)
+        if (action === 'admin_save_idea') {
+          const { leader, title, description, updatedBy, deleteIdea } = body;
+          if (!leader || !config.leaders.includes(leader)) {
+            return res.status(400).json({ error: 'Invalid team leader.' });
+          }
+
+          if (deleteIdea) {
+            const updatedRows = await sql`
+              UPDATE team_allocations
+              SET ideas = COALESCE(ideas, '{}'::jsonb) - ${leader},
+                  updated_at = NOW()
+              WHERE id = ${phaseId}
+              RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, config, auto_assigned
+            `;
+            const updated = updatedRows[0];
+            return res.status(200).json({
+              ok: true,
+              phase: phaseId,
+              rosters: updated.rosters,
+              ideas: updated.ideas,
+              config: updated.config
+            });
+          }
+
+          const cleanTitle = typeof title === 'string' ? title.trim() : '';
+          const cleanDescription = typeof description === 'string' ? description.trim() : '';
+          const cleanEditor = typeof updatedBy === 'string' && updatedBy.trim()
+            ? updatedBy.trim()
+            : 'Department Admin';
+
+          if (!cleanTitle || !cleanDescription) {
+            return res.status(400).json({ error: 'Both title and description are required.' });
+          }
+
+          const nowIso = new Date().toISOString();
+          const existing = ideas[leader];
+          const history = Array.isArray(existing?.history) ? [...existing.history] : [];
+
+          if (existing && existing.title) {
+            history.push({
+              title: existing.title,
+              description: existing.description || '',
+              updatedBy: existing.updatedBy || '',
+              updatedAt: existing.updatedAt || nowIso
+            });
+          }
+
+          const nextEntry = {
+            title: cleanTitle,
+            description: cleanDescription,
+            updatedBy: cleanEditor,
+            updatedAt: nowIso,
+            history
+          };
+
+          const patch = JSON.stringify({ [leader]: nextEntry });
+          const updatedRows = await sql`
+            UPDATE team_allocations
+            SET ideas = COALESCE(ideas, '{}'::jsonb) || ${patch}::jsonb,
+                updated_at = NOW()
+            WHERE id = ${phaseId}
+            RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, config, auto_assigned
+          `;
+
+          const updated = updatedRows[0];
+          return res.status(200).json({
+            ok: true,
+            phase: phaseId,
+            rosters: updated.rosters,
+            ideas: updated.ideas,
+            config: updated.config
+          });
+        }
+
+        return res.status(400).json({ error: 'Unknown admin action.' });
+      }
+
+      // --- PUBLIC STUDENT IDEA SUBMISSION ---
+      if (isIdeaClosed) {
         return res.status(403).json({
-          error: 'Idea submission window closed on Dec 2, 11:59 PM. Please consult the Department of Mathematics.'
+          error: 'Idea submission window has closed. Please consult the Department of Mathematics.'
         });
       }
 
-      const { leader, title, description, updatedBy } = req.body || {};
+      const { leader, title, description, updatedBy } = body;
 
       if (!leader || !config.leaders.includes(leader)) {
         return res.status(400).json({ error: 'Invalid team leader selected.' });
@@ -329,14 +596,13 @@ export default async function handler(req, res) {
         history
       };
 
-      // Atomically merge only this leader's idea key in PostgreSQL so concurrent edits across teams never overwrite each other
       const patch = JSON.stringify({ [leader]: nextEntry });
       const updatedRows = await sql`
         UPDATE team_allocations
         SET ideas = COALESCE(ideas, '{}'::jsonb) || ${patch}::jsonb,
             updated_at = NOW()
         WHERE id = ${phaseId}
-        RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, auto_assigned
+        RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, auto_assigned, config
       `;
 
       const updated = updatedRows[0];
@@ -344,6 +610,7 @@ export default async function handler(req, res) {
         phase: phaseId,
         rosters: updated.rosters,
         ideas: updated.ideas,
+        config: updated.config,
         autoAssigned: updated.auto_assigned
       });
     }

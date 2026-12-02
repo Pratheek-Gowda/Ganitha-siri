@@ -49,530 +49,738 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Mandatory Year Selection + Guidelines Modal -->
-  <div id="yearGateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="yearGateTitle">
-    <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
-      <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
-          As instructed by Department of Mathematics
-        </div>
-        <h2 id="yearGateTitle" class="font-heritage text-lg sm:text-xl font-bold mt-0.5">
-          Ganithasiri — Model &amp; Idea Submission
-        </h2>
-        <p class="text-amber-100/90 text-xs mt-0.5">
-          Alva's Nudisiri Virasat • Jan 6 – Jan 10
-        </p>
-      </div>
+  <!-- ================= PUBLIC PORTAL VIEW ================= -->
+  <div id="publicAppView" class="min-h-screen flex flex-col">
 
-      <div class="p-5 space-y-4">
-        <div>
-          <p class="text-sm font-semibold text-slate-800 mb-2.5">
-            Select your academic year to view teams and submit your model idea:
+    <!-- Mandatory Year Selection + Guidelines Modal -->
+    <div id="yearGateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/80 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="yearGateTitle">
+      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+            As instructed by Department of Mathematics
+          </div>
+          <h2 id="yearGateTitle" class="font-heritage text-lg sm:text-xl font-bold mt-0.5">
+            Ganithasiri — Model &amp; Idea Submission
+          </h2>
+          <p id="yearGateDates" class="text-amber-100/90 text-xs mt-0.5">
+            Alva's Nudisiri Virasat • Jan 6 – Jan 10
           </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onclick="selectYearAndEnter(2)"
-              class="group text-left p-4 rounded-xl border-2 border-stone-200 hover:border-[#6b1422] hover:bg-rose-50/50 transition cursor-pointer"
-            >
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#6b1422]">Phase 2</span>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">7 Teams</span>
-              </div>
-              <div class="text-base font-bold text-slate-900 mt-1 group-hover:text-[#6b1422]">
-                1st Year Mathematics
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5">42 Students • 6 per group</div>
-            </button>
-
-            <button
-              type="button"
-              onclick="selectYearAndEnter(1)"
-              class="group text-left p-4 rounded-xl border-2 border-stone-200 hover:border-[#6b1422] hover:bg-rose-50/50 transition cursor-pointer"
-            >
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#6b1422]">Phase 1</span>
-                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">6 Teams</span>
-              </div>
-              <div class="text-base font-bold text-slate-900 mt-1 group-hover:text-[#6b1422]">
-                2nd Year Mathematics
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5">30 Students • 5 per group</div>
-            </button>
-          </div>
         </div>
 
-        <!-- Necessary Guidelines -->
-        <div class="rounded-xl bg-stone-50 border border-stone-200 p-3.5 text-xs text-slate-700 space-y-1.5">
-          <div class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
-            Submission Guidelines
+        <div class="p-5 space-y-4">
+          <div>
+            <p class="text-sm font-semibold text-slate-800 mb-2.5">
+              Select your academic year to view teams and submit your model idea:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onclick="selectYearAndEnter(2)"
+                class="group text-left p-4 rounded-xl border-2 border-stone-200 hover:border-[#6b1422] hover:bg-rose-50/50 transition cursor-pointer"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-[#6b1422]">Phase 2</span>
+                  <span id="gatePhase2Badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">7 Teams</span>
+                </div>
+                <div class="text-base font-bold text-slate-900 mt-1 group-hover:text-[#6b1422]">
+                  1st Year Mathematics
+                </div>
+                <div id="gatePhase2Sub" class="text-xs text-slate-500 mt-0.5">42 Students • 6 per group</div>
+              </button>
+
+              <button
+                type="button"
+                onclick="selectYearAndEnter(1)"
+                class="group text-left p-4 rounded-xl border-2 border-stone-200 hover:border-[#6b1422] hover:bg-rose-50/50 transition cursor-pointer"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-[#6b1422]">Phase 1</span>
+                  <span id="gatePhase1Badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">6 Teams</span>
+                </div>
+                <div class="text-base font-bold text-slate-900 mt-1 group-hover:text-[#6b1422]">
+                  2nd Year Mathematics
+                </div>
+                <div id="gatePhase1Sub" class="text-xs text-slate-500 mt-0.5">30 Students • 5 per group</div>
+              </button>
+            </div>
           </div>
-          <ul class="list-disc pl-4 space-y-1 leading-relaxed">
-            <li>Team rosters are finalized. All submitted ideas are visible openly so groups avoid duplicate models.</li>
-            <li>Enter a clear <strong>short model title</strong> and a brief description of how your working model functions.</li>
-            <li>Ideas remain editable/overwritable until <strong>December 2, 11:59 PM</strong>. Every edit is logged in version history.</li>
-            <li>Working model submission deadline: <strong>December 15</strong> (Exhibition: <strong>Jan 6 – Jan 10</strong>).</li>
-          </ul>
+
+          <!-- Necessary Guidelines -->
+          <div class="rounded-xl bg-stone-50 border border-stone-200 p-3.5 text-xs text-slate-700 space-y-1.5">
+            <div class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+              Submission Guidelines
+            </div>
+            <ul id="gateGuidelinesList" class="list-disc pl-4 space-y-1 leading-relaxed">
+              <li>Team rosters are finalized. All submitted ideas are visible openly so groups avoid duplicate models.</li>
+              <li>Enter a clear <strong>short model title</strong> and a brief description of how your working model functions.</li>
+              <li>Ideas remain editable/overwritable until <strong id="gateCutoffText">Dec 2, 11:59 PM</strong>. Every edit is logged in version history.</li>
+              <li>Working model submission deadline: <strong id="gateModelText">Dec 15</strong> (Exhibition: <strong id="gateExpoText">Jan 6 – Jan 10</strong>).</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Edit / Submit Idea Modal -->
-  <div id="ideaEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ideaEditTitle">
-    <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
-      <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <div id="ideaEditGroupBadge" class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
-            Group 1 • 1st Year (Phase 2)
+    <!-- Edit / Submit Idea Modal -->
+    <div id="ideaEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ideaEditTitle">
+      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div id="ideaEditGroupBadge" class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+              Group 1 • 1st Year (Phase 2)
+            </div>
+            <h2 id="ideaEditTitle" class="font-bold text-base sm:text-lg mt-0.5 truncate">
+              Leader Name
+            </h2>
           </div>
-          <h2 id="ideaEditTitle" class="font-bold text-base sm:text-lg mt-0.5 truncate">
-            Leader Name
-          </h2>
+          <button type="button" onclick="closeIdeaEditModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
         </div>
-        <button type="button" onclick="closeIdeaEditModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
+
+        <form id="ideaEditForm" onsubmit="submitIdeaForm(event)" class="p-5 space-y-4">
+          <div>
+            <label for="ideaTitleInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Short Model Title <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="ideaTitleInput"
+              type="text"
+              required
+              placeholder="Enter a short title for your working model..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
+            />
+          </div>
+
+          <div>
+            <label for="ideaDescInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Working Model Description <span class="text-rose-600">*</span>
+            </label>
+            <textarea
+              id="ideaDescInput"
+              rows="4"
+              required
+              placeholder="Describe how your model works and the mathematical/scientific concept it demonstrates..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="ideaEditorNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Your Name <span class="text-slate-400 font-normal normal-case">(Optional — recorded in edit history)</span>
+            </label>
+            <input
+              id="ideaEditorNameInput"
+              type="text"
+              placeholder="e.g., Nishith (optional)"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
+            />
+          </div>
+
+          <div class="pt-2 border-t border-stone-200 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onclick="closeIdeaEditModal()"
+              class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs sm:text-sm cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              id="ideaSaveBtn"
+              type="submit"
+              class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-xs sm:text-sm cursor-pointer"
+            >
+              Save Model Idea
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Revision History Modal -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div id="historyModalSub" class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+              Idea Edit History
+            </div>
+            <h2 id="historyModalTitle" class="font-bold text-base sm:text-lg mt-0.5 truncate">
+              Leader Name
+            </h2>
+          </div>
+          <button type="button" onclick="closeHistoryModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="historyModalBody" class="p-5 max-h-[65vh] overflow-y-auto space-y-3 text-xs sm:text-sm"></div>
+
+        <div class="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-end">
+          <button type="button" onclick="closeHistoryModal()" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-xs sm:text-sm cursor-pointer">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Consult Mathematics Department Pop-up (Post Cutoff) -->
+    <div id="consultDeptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="consultDeptTitle">
+      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+              Submission Window Closed
+            </div>
+            <h2 id="consultDeptTitle" class="font-heritage text-lg font-bold mt-0.5">
+              Consult Department of Mathematics
+            </h2>
+          </div>
+          <button type="button" onclick="closeConsultDeptModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-3 text-sm text-slate-700 leading-relaxed">
+          <p id="consultDeptBodyText">
+            The online window for submitting or editing model ideas has closed.
+          </p>
+          <p>
+            For any corrections, topic changes, or late submissions, please <strong>consult the Department of Mathematics</strong> directly.
+          </p>
+        </div>
+
+        <div class="px-5 py-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-end">
+          <button type="button" onclick="closeConsultDeptModal()" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-sm cursor-pointer">
+            Understood
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-[#4a0e17] via-[#6b1422] to-[#4a0e17] text-white shadow-md border-b-2 border-amber-500/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-amber-200">
+              <span class="font-semibold">ganithasiri.pratheek.app</span>
+              <span>•</span>
+              <span>As instructed by Department of Mathematics</span>
+              <span id="syncStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-medium">
+                Live Sync
+              </span>
+            </div>
+            <h1 class="font-heritage text-xl sm:text-2xl font-bold tracking-wide mt-1">
+              Ganithasiri — Science &amp; Mathematics Exhibition
+            </h1>
+            <p id="headerSubtitle" class="text-amber-100/90 text-xs mt-0.5">
+              Jan 6 – Jan 10 • 1st Year Mathematics (Phase 2 • 7 Groups) • Idea Edit Cutoff: <strong>Dec 2, 11:59 PM</strong> • Model: <strong>Dec 15</strong>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openYearGateModal()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-amber-100 border border-white/20 cursor-pointer">
+              Switch Year
+            </button>
+            <button type="button" onclick="copyWhatsAppSummary()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+              Copy WhatsApp
+            </button>
+            <button type="button" onclick="exportCSV()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer">
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Cohort Switcher + Countdown Bar -->
+        <div class="mt-3 pt-3 border-t border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="inline-flex rounded-xl bg-black/30 p-1 border border-amber-400/25 self-start">
+            <button
+              type="button"
+              id="tabPhase2"
+              onclick="switchPhase(2)"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-[#4a0e17] shadow-sm"
+            >
+              1st Year (Phase 2 • 7 Teams)
+            </button>
+            <button
+              type="button"
+              id="tabPhase1"
+              onclick="switchPhase(1)"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-amber-100 hover:text-white"
+            >
+              2nd Year (Phase 1 • 6 Teams)
+            </button>
+          </div>
+
+          <!-- Countdown Bar -->
+          <div class="flex flex-wrap items-center gap-2.5 bg-black/25 px-3.5 py-2 rounded-lg border border-amber-400/20 text-xs">
+            <span id="countdownLabel" class="text-amber-200 font-semibold">Idea Edit Cutoff (Dec 2, 11:59 PM):</span>
+            <span id="countdownTimer" class="font-mono-num text-sm sm:text-base font-bold text-white">--d : --h : --m : --s</span>
+            <span id="lockStatePill" class="px-2 py-0.5 rounded bg-amber-400 text-[#4a0e17] font-bold">Open</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 space-y-5">
+
+      <!-- Admin Custom Global Announcement Banner -->
+      <div id="customGlobalBanner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border flex items-start gap-2.5">
+        <span class="font-bold uppercase text-[11px] px-2 py-0.5 rounded bg-black/10 shrink-0 mt-0.5">Notice</span>
+        <span id="customGlobalBannerText" class="leading-relaxed"></span>
       </div>
 
-      <form id="ideaEditForm" onsubmit="submitIdeaForm(event)" class="p-5 space-y-4">
-        <div>
-          <label for="ideaTitleInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-            Short Model Title <span class="text-rose-600">*</span>
-          </label>
-          <input
-            id="ideaTitleInput"
-            type="text"
-            required
-            placeholder="Enter a short title for your working model..."
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
-          />
-        </div>
+      <!-- Cutoff Status Banner -->
+      <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border bg-amber-50 border-amber-300 text-amber-950">
+        <span id="statusBannerText"></span>
+      </div>
 
-        <div>
-          <label for="ideaDescInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-            Working Model Description <span class="text-rose-600">*</span>
-          </label>
-          <textarea
-            id="ideaDescInput"
-            rows="4"
-            required
-            placeholder="Describe how your model works and the mathematical/scientific concept it demonstrates..."
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
-          ></textarea>
+      <!-- Compact Stats -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl p-3.5 border border-stone-200">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Selected Cohort</div>
+          <div id="cohortStat" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">1st Year <span class="text-xs font-normal text-slate-500">(Phase 2)</span></div>
         </div>
+        <div class="bg-white rounded-xl p-3.5 border border-stone-200">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Ideas Submitted</div>
+          <div id="ideasSubmittedStat" class="text-xl font-bold text-[#6b1422] mt-0.5">0 / 7</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-stone-200">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Pending Ideas</div>
+          <div id="ideasPendingStat" class="text-xl font-bold text-amber-700 mt-0.5">7</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-stone-200">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Model Submission</div>
+          <div id="modelDeadlineStat" class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">Dec 15 <span class="text-xs font-normal text-slate-500">(Final)</span></div>
+        </div>
+      </section>
 
-        <div>
-          <label for="ideaEditorNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-            Your Name <span class="text-slate-400 font-normal normal-case">(Optional — recorded in edit history)</span>
-          </label>
+      <!-- Search / Filter Bar -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="relative flex-1">
           <input
-            id="ideaEditorNameInput"
+            id="teamSearchInput"
             type="text"
-            placeholder="e.g., Nishith (optional)"
+            oninput="renderGroupsGrid()"
+            placeholder="Search by team leader, member name, or model title..."
             class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
           />
         </div>
-
-        <div class="pt-2 border-t border-stone-200 flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onclick="closeIdeaEditModal()"
-            class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs sm:text-sm cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            id="ideaSaveBtn"
-            type="submit"
-            class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-xs sm:text-sm cursor-pointer"
-          >
-            Save Model Idea
-          </button>
+        <div class="text-xs text-slate-500 shrink-0">
+          All submitted ideas are openly visible to avoid duplicate models.
         </div>
-      </form>
-    </div>
+      </section>
+
+      <!-- Group Cards Grid -->
+      <section>
+        <div id="groupsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-stone-200 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div>Ganithasiri • As instructed by Department of Mathematics • Contact: <a href="mailto:admin@pratheek.app" class="underline hover:text-slate-700">admin@pratheek.app</a></div>
+        <div class="flex items-center gap-3">
+          <span id="footerTimelineText">Idea Edit Cutoff: Dec 2, 11:59 PM • Working Model: Dec 15 • Exhibition: Jan 6 – Jan 10</span>
+          <a href="/admin" onclick="navigateToAdmin(event)" class="text-slate-400 hover:text-[#6b1422] font-semibold underline">Admin</a>
+        </div>
+      </div>
+    </footer>
   </div>
 
-  <!-- Revision History Modal -->
-  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
-    <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
-      <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <div id="historyModalSub" class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
-            Idea Edit History
-          </div>
-          <h2 id="historyModalTitle" class="font-bold text-base sm:text-lg mt-0.5 truncate">
-            Leader Name
-          </h2>
-        </div>
-        <button type="button" onclick="closeHistoryModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
+  <!-- ================= ADMIN PANEL VIEW (/admin) ================= -->
+  <div id="adminAppView" class="hidden min-h-screen flex-col">
 
-      <div id="historyModalBody" class="p-5 max-h-[65vh] overflow-y-auto space-y-3 text-xs sm:text-sm"></div>
-
-      <div class="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-end">
-        <button type="button" onclick="closeHistoryModal()" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-xs sm:text-sm cursor-pointer">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Consult Mathematics Department Pop-up (Post Dec 3 Cutoff) -->
-  <div id="consultDeptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="consultDeptTitle">
-    <div class="bg-white border border-amber-500/40 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
-      <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
-        <div>
+    <!-- PIN Gate Screen -->
+    <div id="adminPinGate" class="flex-1 flex items-center justify-center p-4">
+      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
-            December 2 Cutoff Passed
+            Department of Mathematics
           </div>
-          <h2 id="consultDeptTitle" class="font-heritage text-lg font-bold mt-0.5">
-            Consult Department of Mathematics
-          </h2>
-        </div>
-        <button type="button" onclick="closeConsultDeptModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-3 text-sm text-slate-700 leading-relaxed">
-        <p>
-          The online window for submitting or editing model ideas closed on <strong>December 2 at 11:59 PM</strong>.
-        </p>
-        <p>
-          For any corrections, topic changes, or late submissions, please <strong>consult the Department of Mathematics</strong> directly.
-        </p>
-      </div>
-
-      <div class="px-5 py-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-end">
-        <button type="button" onclick="closeConsultDeptModal()" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-sm cursor-pointer">
-          Understood
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Top Header -->
-  <header class="bg-gradient-to-r from-[#4a0e17] via-[#6b1422] to-[#4a0e17] text-white shadow-md border-b-2 border-amber-500/50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-amber-200">
-            <span class="font-semibold">ganithasiri.pratheek.app</span>
-            <span>•</span>
-            <span>As instructed by Department of Mathematics</span>
-            <span id="syncStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-medium">
-              Live Sync
-            </span>
-          </div>
-          <h1 class="font-heritage text-xl sm:text-2xl font-bold tracking-wide mt-1">
-            Ganithasiri — Science &amp; Mathematics Exhibition
+          <h1 class="font-heritage text-lg font-bold mt-0.5">
+            Ganithasiri Live Admin Panel
           </h1>
-          <p id="headerSubtitle" class="text-amber-100/90 text-xs mt-0.5">
-            Jan 6 – Jan 10 • 1st Year Mathematics (Phase 2 • 7 Groups) • Idea Edit Cutoff: <strong>Dec 2, 11:59 PM</strong> • Model: <strong>Dec 15</strong>
+          <p class="text-xs text-amber-100/85 mt-0.5">
+            Zero-deploy live database control
           </p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openYearGateModal()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-amber-100 border border-white/20 cursor-pointer">
-            Switch Year
-          </button>
-          <button type="button" onclick="copyWhatsAppSummary()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
-            Copy WhatsApp
-          </button>
-          <button type="button" onclick="exportCSV()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer">
-            Export CSV
-          </button>
-        </div>
-      </div>
-
-      <!-- Cohort Switcher + Dec 3 Countdown Bar -->
-      <div class="mt-3 pt-3 border-t border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="inline-flex rounded-xl bg-black/30 p-1 border border-amber-400/25 self-start">
+        <form onsubmit="submitAdminPin(event)" class="p-5 space-y-4">
+          <div>
+            <label for="adminPinInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Enter Admin PIN
+            </label>
+            <input
+              id="adminPinInput"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              required
+              placeholder="•••"
+              class="w-full px-4 py-3 text-center font-mono-num text-xl tracking-[0.4em] rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
+            />
+            <p id="adminPinError" class="hidden text-xs text-rose-600 font-semibold mt-1.5">
+              Incorrect PIN. Please try again.
+            </p>
+          </div>
           <button
-            type="button"
-            id="tabPhase2"
-            onclick="switchPhase(2)"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-[#4a0e17] shadow-sm"
+            id="adminPinSubmitBtn"
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-[#6b1422] hover:bg-[#4a0e17] text-white font-bold text-sm cursor-pointer transition"
           >
-            1st Year (Phase 2 • 7 Teams)
+            Unlock Admin Control
           </button>
-          <button
-            type="button"
-            id="tabPhase1"
-            onclick="switchPhase(1)"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-amber-100 hover:text-white"
-          >
-            2nd Year (Phase 1 • 6 Teams)
-          </button>
+          <div class="text-center">
+            <a href="/" onclick="navigateToPublic(event)" class="text-xs text-slate-500 hover:text-slate-800 underline">
+              ← Back to Public Portal
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Unlocked Admin Workspace -->
+    <div id="adminWorkspace" class="hidden flex-1 flex-col">
+      <header class="bg-gradient-to-r from-[#4a0e17] via-[#6b1422] to-[#4a0e17] text-white shadow-md border-b-2 border-amber-500/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-amber-200">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">Live Neon DB Connected</span>
+              <span>•</span>
+              <span>Instant updates without Vercel rebuilds</span>
+            </div>
+            <h1 class="font-heritage text-xl sm:text-2xl font-bold mt-1">
+              Ganithasiri Admin Control Center
+            </h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="/" onclick="navigateToPublic(event)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20">
+              View Live Site ↗
+            </a>
+            <button type="button" onclick="lockAdminSession()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+              Lock Admin
+            </button>
+          </div>
         </div>
 
-        <!-- Countdown Bar -->
-        <div class="flex flex-wrap items-center gap-2.5 bg-black/25 px-3.5 py-2 rounded-lg border border-amber-400/20 text-xs">
-          <span class="text-amber-200 font-semibold">Idea Edit Cutoff (Dec 2, 11:59 PM):</span>
-          <span id="countdownTimer" class="font-mono-num text-sm sm:text-base font-bold text-white">--d : --h : --m : --s</span>
-          <span id="lockStatePill" class="px-2 py-0.5 rounded bg-amber-400 text-[#4a0e17] font-bold">Open</span>
+        <!-- Admin Navigation Tabs -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="adminNavRosters" onclick="switchAdminTab('rosters')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-[#4a0e17] cursor-pointer">
+              1. Team Rosters &amp; Members
+            </button>
+            <button type="button" id="adminNavIdeas" onclick="switchAdminTab('ideas')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100 hover:bg-white/10 cursor-pointer">
+              2. Model Ideas (Override)
+            </button>
+            <button type="button" id="adminNavStructure" onclick="switchAdminTab('structure')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100 hover:bg-white/10 cursor-pointer">
+              3. Leaders, Students &amp; Slots
+            </button>
+            <button type="button" id="adminNavGlobal" onclick="switchAdminTab('global')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100 hover:bg-white/10 cursor-pointer">
+              4. Deadlines, Banner &amp; PIN
+            </button>
+          </div>
+
+          <div id="adminPhaseSelectorWrap" class="inline-flex rounded-xl bg-black/30 p-1 border border-amber-400/25">
+            <button type="button" id="adminPhaseBtn2" onclick="switchAdminPhase(2)" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-[#4a0e17] cursor-pointer">
+              1st Year (Phase 2)
+            </button>
+            <button type="button" id="adminPhaseBtn1" onclick="switchAdminPhase(1)" class="px-3 py-1 rounded-lg text-xs font-semibold text-amber-100 cursor-pointer">
+              2nd Year (Phase 1)
+            </button>
+          </div>
         </div>
+      </header>
+
+      <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+        <!-- TAB 1: TEAM ROSTERS & MEMBERS -->
+        <section id="adminTabRosters" class="space-y-4">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg text-slate-900">Edit Team Members &amp; Slots</h2>
+              <p class="text-xs text-slate-500">Assign, swap, or clear students across groups. Duplicate assignments are prevented automatically.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="adminAutoFillRemaining()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 cursor-pointer">
+                Auto-Fill Empty Slots
+              </button>
+              <button type="button" onclick="adminSaveRosters()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#6b1422] hover:bg-[#4a0e17] text-white cursor-pointer shadow-xs">
+                Save Roster Changes
+              </button>
+            </div>
+          </div>
+
+          <div id="adminUnassignedBox" class="bg-amber-50/70 border border-amber-300/70 rounded-xl p-3.5 text-xs"></div>
+
+          <div id="adminRostersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TAB 2: MODEL IDEAS OVERRIDE -->
+        <section id="adminTabIdeas" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg text-slate-900">Manage &amp; Override Model Ideas</h2>
+              <p class="text-xs text-slate-500">Edit, add, or delete any team's model idea anytime — even after the student deadline has passed.</p>
+            </div>
+          </div>
+
+          <div id="adminIdeasGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- TAB 3: LEADERS, STUDENTS & SLOTS -->
+        <section id="adminTabStructure" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
+              <div>
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">Cohort Structure: Leaders, Slot Counts &amp; Master Student List</h2>
+                <p class="text-xs text-slate-500">Add or remove leaders, change member slot counts per team, or update the master student list.</p>
+              </div>
+              <button type="button" onclick="adminSaveStructure()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#6b1422] hover:bg-[#4a0e17] text-white cursor-pointer shrink-0">
+                Save Structure Changes
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Leaders & Slot Counts -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Team Leaders &amp; Member Slots</h3>
+                  <span class="text-[11px] text-slate-400">Slots exclude the leader</span>
+                </div>
+                <div id="adminLeadersList" class="space-y-2"></div>
+
+                <div class="pt-2 flex gap-2">
+                  <input id="adminNewLeaderName" type="text" placeholder="NEW LEADER FULL NAME" class="flex-1 px-3 py-2 text-xs sm:text-sm uppercase rounded-xl border border-slate-300" />
+                  <input id="adminNewLeaderSlots" type="number" min="1" max="15" value="5" class="w-20 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 text-center" />
+                  <button type="button" onclick="adminAddLeader()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+                    + Add
+                  </button>
+                </div>
+              </div>
+
+              <!-- Master Student Roster -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Master Student List (One per line)</h3>
+                  <span id="adminStudentCountLabel" class="text-[11px] font-semibold text-[#6b1422]">0 students</span>
+                </div>
+                <textarea
+                  id="adminStudentsTextarea"
+                  rows="14"
+                  oninput="updateAdminStudentCountLabel()"
+                  class="w-full p-3 text-xs font-mono-num rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30"
+                ></textarea>
+                <p class="text-[11px] text-slate-500">
+                  Tip: Make sure every team leader's exact name is also included in this master list.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: GLOBAL SETTINGS, DEADLINES, BANNER & PIN -->
+        <section id="adminTabGlobal" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
+              <div>
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">Deadlines, Global Banner &amp; Security</h2>
+                <p class="text-xs text-slate-500">Changes here apply immediately across the entire website.</p>
+              </div>
+              <button type="button" onclick="adminSaveGlobalSettings()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#6b1422] hover:bg-[#4a0e17] text-white cursor-pointer shrink-0">
+                Save Global Settings
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Deadlines & Event Dates -->
+              <div class="space-y-4 p-4 rounded-xl bg-stone-50 border border-stone-200">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Deadlines &amp; Event Labels</h3>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Idea Submission &amp; Edit Cutoff (IST)</label>
+                  <input id="adminIdeaDeadlineInput" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
+                  <p class="text-[11px] text-slate-500 mt-1">Students can freely submit/edit ideas until this date &amp; time.</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Working Model Final Submission Label</label>
+                  <input id="adminModelLabelInput" type="text" placeholder="e.g., Dec 15" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Exhibition Dates Label</label>
+                  <input id="adminExpoLabelInput" type="text" placeholder="e.g., Jan 6 – Jan 10" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
+                </div>
+              </div>
+
+              <!-- Global Notice Banner & Admin PIN -->
+              <div class="space-y-4 p-4 rounded-xl bg-stone-50 border border-stone-200">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Global Announcement Banner</h3>
+
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="adminBannerEnabledInput" type="checkbox" class="w-4 h-4 accent-[#6b1422]" />
+                  <span class="text-sm font-semibold text-slate-800">Show Global Notice Banner on Public Portal</span>
+                </label>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Banner Message</label>
+                  <textarea id="adminBannerTextInput" rows="3" placeholder="e.g., All team leaders must report to Room 204 tomorrow at 10:00 AM with rough sketches." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white"></textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Banner Color Theme</label>
+                  <select id="adminBannerTypeInput" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                    <option value="amber">Amber (Important Notice)</option>
+                    <option value="rose">Crimson / Red (Urgent Alert)</option>
+                    <option value="emerald">Emerald Green (Update / Good News)</option>
+                    <option value="sky">Blue (General Info)</option>
+                  </select>
+                </div>
+
+                <div class="pt-3 border-t border-stone-200">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Admin Panel PIN</label>
+                  <input id="adminNewPinInput" type="text" inputmode="numeric" placeholder="890" class="w-full px-3 py-2 text-sm font-mono-num rounded-xl border border-slate-300 bg-white" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Admin Idea Edit Modal -->
+    <div id="adminIdeaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/75 p-3 sm:p-4 overflow-y-auto">
+      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Admin Override</div>
+            <h3 id="adminIdeaModalLeader" class="font-bold text-base mt-0.5">Team Leader</h3>
+          </div>
+          <button type="button" onclick="closeAdminIdeaModal()" class="text-amber-200 hover:text-white p-1 cursor-pointer">✕</button>
+        </div>
+        <form onsubmit="submitAdminIdeaModal(event)" class="p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Short Model Title</label>
+            <input id="adminIdeaTitleInput" type="text" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Description</label>
+            <textarea id="adminIdeaDescInput" rows="4" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Recorded Editor Name</label>
+            <input id="adminIdeaEditorInput" type="text" value="Department Admin" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-stone-200">
+            <button type="button" onclick="adminDeleteCurrentIdea()" class="px-3.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+              Delete Idea
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeAdminIdeaModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white text-xs font-bold cursor-pointer">Save Idea</button>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 space-y-5">
-
-    <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border bg-amber-50 border-amber-300 text-amber-950">
-      <span id="statusBannerText"></span>
-    </div>
-
-    <!-- Compact Stats -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-white rounded-xl p-3.5 border border-stone-200">
-        <div class="text-[11px] font-semibold text-slate-500 uppercase">Selected Cohort</div>
-        <div id="cohortStat" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">1st Year <span class="text-xs font-normal text-slate-500">(Phase 2)</span></div>
-      </div>
-      <div class="bg-white rounded-xl p-3.5 border border-stone-200">
-        <div class="text-[11px] font-semibold text-slate-500 uppercase">Ideas Submitted</div>
-        <div id="ideasSubmittedStat" class="text-xl font-bold text-[#6b1422] mt-0.5">0 / 7</div>
-      </div>
-      <div class="bg-white rounded-xl p-3.5 border border-stone-200">
-        <div class="text-[11px] font-semibold text-slate-500 uppercase">Pending Ideas</div>
-        <div id="ideasPendingStat" class="text-xl font-bold text-amber-700 mt-0.5">7</div>
-      </div>
-      <div class="bg-white rounded-xl p-3.5 border border-stone-200">
-        <div class="text-[11px] font-semibold text-slate-500 uppercase">Model Submission</div>
-        <div class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">Dec 15 <span class="text-xs font-normal text-slate-500">(Final)</span></div>
-      </div>
-    </section>
-
-    <!-- Search / Filter Bar -->
-    <section class="bg-white rounded-2xl border border-stone-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="relative flex-1">
-        <input
-          id="teamSearchInput"
-          type="text"
-          oninput="renderGroupsGrid()"
-          placeholder="Search by team leader, member name, or model title..."
-          class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#6b1422]/30 focus:border-[#6b1422]"
-        />
-      </div>
-      <div class="text-xs text-slate-500 shrink-0">
-        All submitted ideas are openly visible to avoid duplicate models.
-      </div>
-    </section>
-
-    <!-- Group Cards Grid -->
-    <section>
-      <div id="groupsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-  </main>
-
-  <footer class="bg-white border-t border-stone-200 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>Ganithasiri • As instructed by Department of Mathematics • Contact for any issues: <a href="mailto:admin@pratheek.app" class="underline hover:text-slate-700">admin@pratheek.app</a></div>
-      <div>Idea Edit Cutoff: Dec 2, 11:59 PM • Working Model: Dec 15 • Exhibition: Jan 6 – Jan 10</div>
-    </div>
-  </footer>
+  </div>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    // Idea submission / editing deadline: December 2, 2026 at 11:59:00 PM IST (+05:30)
-    const IDEA_DEADLINE_MS = new Date("2026-12-02T23:59:00+05:30").getTime();
-
-    const PHASE_CONFIGS = {
+    // ================= SHARED STATE & FALLBACK CONFIGS =================
+    const DEFAULT_PHASE_CONFIGS = {
       1: {
-        id: 1,
-        yearLabel: "2nd Year",
-        phaseLabel: "Phase 1",
-        fullLabel: "2nd Year Mathematics (Phase 1)",
-        cohortStatHtml: `2nd Year <span class="text-xs font-normal text-slate-500">(Phase 1)</span>`,
-        subtitleHtml: `Jan 6 – Jan 10 • 2nd Year Mathematics (Phase 1 • 6 Groups) • Idea Edit Cutoff: <strong>Dec 2, 11:59 PM</strong> • Model: <strong>Dec 15</strong>`,
-        whatsappHeader: "*GANITHASIRI — 2nd Year Mathematics (Phase 1)*",
-        csvFilename: "ganithasiri-2nd-year-phase1-ideas.csv",
-        leaders: [
-          "PRATHEEK",
-          "T AKSHATHA PAI",
-          "ANANYA",
-          "PRATHVIK",
-          "RACHANA",
-          "AYISHA ZAHEERA S P"
-        ],
+        leaders: ["PRATHEEK", "T AKSHATHA PAI", "ANANYA", "PRATHVIK", "RACHANA", "AYISHA ZAHEERA S P"],
         allStudents: [
-          "AISHA LUBABA",
-          "NISHITH",
-          "KISHAN",
-          "SANT SIDDAPPA METAGUDDA",
-          "T AKSHATHA PAI",
-          "AYISHA ZAHEERA S P",
-          "BASAVARAJU",
-          "LAKSHMI G D",
-          "NIRIKSHA",
-          "PRATHEEK",
-          "SHREERAKSHA K S",
-          "SHRIPAD",
-          "ANANYA MANJUNATH HEDGE",
-          "PRATHVIK",
-          "YATHISH",
-          "VIDYASHREE YALLAPPA KARAGANNI",
-          "AYESHA",
-          "JANAH TABARAK SHEIKH",
-          "MONU R",
-          "SIENNA DSOUZA",
-          "AMINA FATHIMA",
-          "B THRISHA SALIYAN",
-          "HARSHASHRI",
-          "MANISHA",
-          "RACHANA",
-          "TARUN",
-          "ANANYA",
-          "SHRITHAN S SHETTY",
-          "POORNIMA",
-          "KAUSHAL"
+          "AISHA LUBABA", "NISHITH", "KISHAN", "SANT SIDDAPPA METAGUDDA",
+          "T AKSHATHA PAI", "AYISHA ZAHEERA S P", "BASAVARAJU", "LAKSHMI G D",
+          "NIRIKSHA", "PRATHEEK", "SHREERAKSHA K S", "SHRIPAD",
+          "ANANYA MANJUNATH HEDGE", "PRATHVIK", "YATHISH", "VIDYASHREE YALLAPPA KARAGANNI",
+          "AYESHA", "JANAH TABARAK SHEIKH", "MONU R", "SIENNA DSOUZA",
+          "AMINA FATHIMA", "B THRISHA SALIYAN", "HARSHASHRI", "MANISHA",
+          "RACHANA", "TARUN", "ANANYA", "SHRITHAN S SHETTY",
+          "POORNIMA", "KAUSHAL"
         ],
         slotCounts: {
-          "PRATHEEK": 4,
-          "T AKSHATHA PAI": 4,
-          "ANANYA": 4,
-          "PRATHVIK": 4,
-          "RACHANA": 4,
-          "AYISHA ZAHEERA S P": 4
+          "PRATHEEK": 4, "T AKSHATHA PAI": 4, "ANANYA": 4,
+          "PRATHVIK": 4, "RACHANA": 4, "AYISHA ZAHEERA S P": 4
         },
-        lockedSlots: {
-          "PRATHEEK": ["NISHITH", "SANT SIDDAPPA METAGUDDA", "SHRIPAD"]
-        }
+        lockedSlots: { "PRATHEEK": ["NISHITH", "SANT SIDDAPPA METAGUDDA", "SHRIPAD"] },
+        deadlineIso: "2026-11-25T23:59:00+05:30"
       },
       2: {
-        id: 2,
-        yearLabel: "1st Year",
-        phaseLabel: "Phase 2",
-        fullLabel: "1st Year Mathematics (Phase 2)",
-        cohortStatHtml: `1st Year <span class="text-xs font-normal text-slate-500">(Phase 2)</span>`,
-        subtitleHtml: `Jan 6 – Jan 10 • 1st Year Mathematics (Phase 2 • 7 Groups) • Idea Edit Cutoff: <strong>Dec 2, 11:59 PM</strong> • Model: <strong>Dec 15</strong>`,
-        whatsappHeader: "*GANITHASIRI — 1st Year Mathematics (Phase 2)*",
-        csvFilename: "ganithasiri-1st-year-phase2-ideas.csv",
         leaders: [
-          "KIRTHAN SADANANDA POOJARY",
-          "DEEKSHA (MCS)",
-          "MANOJNA J",
-          "SANJANA GADDADA",
-          "VADLA REDDY LAKSHMI",
-          "BHOOMIKA JAIN",
-          "SHREEYAJITH BHAT M R"
+          "KIRTHAN SADANANDA POOJARY", "DEEKSHA (MCS)", "MANOJNA J",
+          "SANJANA GADDADA", "VADLA REDDY LAKSHMI", "BHOOMIKA JAIN", "SHREEYAJITH BHAT M R"
         ],
         allStudents: [
-          "VADLA REDDY LAKSHMI",
-          "KIRTHAN SADANANDA POOJARY",
-          "PRANAM Y ACHARYA",
-          "ANVITHA KUMARI",
-          "BINDU",
-          "CHAITHANYA",
-          "DEEKSHA",
-          "MANOJ MEDLERI",
-          "MANOJNA J",
-          "MOHAMMED RAIF MOHAMMED RAFIQUE DUKANDAR",
-          "NAMRITHA",
-          "RAKSHITHA B S",
-          "S R HARSHITA",
-          "SAKSHI G KULAL",
-          "SATISH",
-          "SHARANAPPA BASAPPA BINGI",
-          "SUDHEEKSHA NAIK",
-          "UVAIS USMAN MONNA",
-          "VEEKSHITHA",
-          "VENKATESH SHANKAR RATHOD",
-          "JAMEELA ZAITHUN",
-          "MANSHA GOPAL TIWARI",
-          "SANJANA G PARADKAR",
-          "SHUBHALAXMI",
-          "THRISHA N D",
-          "BHOOMIKA JAIN",
-          "DHANIK E",
-          "DHANVI SANJEEVA POOJARY",
-          "HANSIKA H P",
-          "HARSHITHA",
-          "SANJANA GADDADA",
-          "SANVI L RAI",
-          "VIHAN JAIN",
-          "SRINANDANA",
-          "MOHAMMED AMAAN",
-          "SHREEYAJITH BHAT M R",
-          "CHITHRA",
-          "DEEKSHA (MCS)",
-          "JYOTHI",
-          "PRATIKSHA",
-          "YASHASWI T G",
-          "ISHWARYA"
+          "VADLA REDDY LAKSHMI", "KIRTHAN SADANANDA POOJARY", "PRANAM Y ACHARYA", "ANVITHA KUMARI",
+          "BINDU", "CHAITHANYA", "DEEKSHA", "MANOJ MEDLERI", "MANOJNA J",
+          "MOHAMMED RAIF MOHAMMED RAFIQUE DUKANDAR", "NAMRITHA", "RAKSHITHA B S",
+          "S R HARSHITA", "SAKSHI G KULAL", "SATISH", "SHARANAPPA BASAPPA BINGI",
+          "SUDHEEKSHA NAIK", "UVAIS USMAN MONNA", "VEEKSHITHA", "VENKATESH SHANKAR RATHOD",
+          "JAMEELA ZAITHUN", "MANSHA GOPAL TIWARI", "SANJANA G PARADKAR", "SHUBHALAXMI",
+          "THRISHA N D", "BHOOMIKA JAIN", "DHANIK E", "DHANVI SANJEEVA POOJARY",
+          "HANSIKA H P", "HARSHITHA", "SANJANA GADDADA", "SANVI L RAI", "VIHAN JAIN",
+          "SRINANDANA", "MOHAMMED AMAAN", "SHREEYAJITH BHAT M R", "CHITHRA",
+          "DEEKSHA (MCS)", "JYOTHI", "PRATIKSHA", "YASHASWI T G", "ISHWARYA"
         ],
         slotCounts: {
-          "KIRTHAN SADANANDA POOJARY": 5,
-          "DEEKSHA (MCS)": 5,
-          "MANOJNA J": 5,
-          "SANJANA GADDADA": 5,
-          "VADLA REDDY LAKSHMI": 5,
-          "BHOOMIKA JAIN": 5,
-          "SHREEYAJITH BHAT M R": 5
+          "KIRTHAN SADANANDA POOJARY": 5, "DEEKSHA (MCS)": 5, "MANOJNA J": 5,
+          "SANJANA GADDADA": 5, "VADLA REDDY LAKSHMI": 5, "BHOOMIKA JAIN": 5, "SHREEYAJITH BHAT M R": 5
         },
-        lockedSlots: {}
+        lockedSlots: {},
+        deadlineIso: "2026-11-30T23:59:00+05:30"
       }
     };
 
-    function createDefaultRosters(phaseId) {
-      const cfg = PHASE_CONFIGS[phaseId];
-      const data = {};
-      cfg.leaders.forEach((leader) => {
-        const count = cfg.slotCounts[leader];
-        const slots = Array(count).fill(null);
-        const locked = cfg.lockedSlots[leader] || [];
-        locked.forEach((m, idx) => {
-          if (idx < count) slots[idx] = m;
-        });
-        data[leader] = slots;
-      });
-      return data;
-    }
+    const PHASE_META = {
+      1: { yearLabel: "2nd Year", phaseLabel: "Phase 1", fullLabel: "2nd Year Mathematics (Phase 1)" },
+      2: { yearLabel: "1st Year", phaseLabel: "Phase 2", fullLabel: "1st Year Mathematics (Phase 2)" }
+    };
 
-    let activePhase = 2; // Default 1st Year (Phase 2) until chosen
-    let hasChosenYear = false;
-    let rostersByPhase = {
-      1: createDefaultRosters(1),
-      2: createDefaultRosters(2)
+    let globalSettings = {
+      ideaDeadlineIso: "2026-12-02T23:59:00+05:30",
+      modelSubmissionLabel: "Dec 15",
+      exhibitionDatesLabel: "Jan 6 – Jan 10",
+      bannerEnabled: false,
+      bannerText: "",
+      bannerType: "amber"
     };
-    let ideasByPhase = {
-      1: {},
-      2: {}
+
+    let phaseConfigs = {
+      1: JSON.parse(JSON.stringify(DEFAULT_PHASE_CONFIGS[1])),
+      2: JSON.parse(JSON.stringify(DEFAULT_PHASE_CONFIGS[2]))
     };
-    let expandedMembersByPhase = {
-      1: {},
-      2: {}
-    };
+
+    let rostersByPhase = { 1: {}, 2: {} };
+    let ideasByPhase = { 1: {}, 2: {} };
+    let expandedMembersByPhase = { 1: {}, 2: {} };
     let lastServerSnapshotByPhase = { 1: "", 2: "" };
+
+    let activePhase = 2;
+    let hasChosenYear = false;
     let isSaving = false;
     let editingLeader = null;
 
-    function getCurrentConfig() {
-      return PHASE_CONFIGS[activePhase];
-    }
-
-    function getCurrentRosters() {
-      return rostersByPhase[activePhase];
-    }
-
-    function getCurrentIdeas() {
-      return ideasByPhase[activePhase] || {};
-    }
-
-    function isIdeaEditingClosed() {
-      return Date.now() >= IDEA_DEADLINE_MS;
-    }
+    // Admin state
+    let adminPinSession = sessionStorage.getItem("ganithasiri_admin_pin") || "";
+    let adminActiveTab = "rosters";
+    let adminActivePhase = 2;
+    let adminDraftRosters = { 1: {}, 2: {} };
+    let adminDraftConfig = { 1: null, 2: null };
+    let adminEditingIdeaLeader = null;
 
     function escapeHtml(str) {
       return String(str || "")
@@ -581,6 +789,14 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add("hidden"), 2800);
     }
 
     function formatTimestamp(isoString) {
@@ -596,7 +812,73 @@
       });
     }
 
+    function formatShortDeadline(isoString) {
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "Dec 2, 11:59 PM";
+      return date.toLocaleString("en-IN", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    // ================= ROUTING (/ vs /admin) =================
+    function isAdminRoute() {
+      return window.location.pathname.replace(/\/+$/, "") === "/admin";
+    }
+
+    function navigateToAdmin(e) {
+      if (e) e.preventDefault();
+      window.history.pushState({}, "", "/admin");
+      initRouteView();
+    }
+
+    function navigateToPublic(e) {
+      if (e) e.preventDefault();
+      window.history.pushState({}, "", "/");
+      initRouteView();
+    }
+
+    window.addEventListener("popstate", initRouteView);
+
+    function initRouteView() {
+      const publicView = document.getElementById("publicAppView");
+      const adminView = document.getElementById("adminAppView");
+
+      if (isAdminRoute()) {
+        publicView.classList.add("hidden");
+        publicView.classList.remove("flex");
+        adminView.classList.remove("hidden");
+        adminView.classList.add("flex");
+        initAdminScreen();
+      } else {
+        adminView.classList.add("hidden");
+        adminView.classList.remove("flex");
+        publicView.classList.remove("hidden");
+        publicView.classList.add("flex");
+        if (!hasChosenYear) {
+          openYearGateModal();
+        }
+        render();
+        syncFromServer(true, 2);
+        syncFromServer(false, 1);
+      }
+    }
+
+    // ================= PUBLIC PORTAL LOGIC =================
+    function getIdeaDeadlineMs() {
+      const ms = new Date(globalSettings.ideaDeadlineIso).getTime();
+      return Number.isFinite(ms) ? ms : new Date("2026-12-02T23:59:00+05:30").getTime();
+    }
+
+    function isIdeaEditingClosed() {
+      return Date.now() >= getIdeaDeadlineMs();
+    }
+
     function openYearGateModal() {
+      updateYearGateStats();
       const modal = document.getElementById("yearGateModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -607,6 +889,19 @@
       const modal = document.getElementById("yearGateModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+    }
+
+    function updateYearGateStats() {
+      const c2 = phaseConfigs[2];
+      const c1 = phaseConfigs[1];
+      document.getElementById("yearGateDates").textContent = `Alva's Nudisiri Virasat • ${globalSettings.exhibitionDatesLabel}`;
+      document.getElementById("gatePhase2Badge").textContent = `${c2.leaders.length} Teams`;
+      document.getElementById("gatePhase2Sub").textContent = `${c2.allStudents.length} Students`;
+      document.getElementById("gatePhase1Badge").textContent = `${c1.leaders.length} Teams`;
+      document.getElementById("gatePhase1Sub").textContent = `${c1.allStudents.length} Students`;
+      document.getElementById("gateCutoffText").textContent = formatShortDeadline(globalSettings.ideaDeadlineIso);
+      document.getElementById("gateModelText").textContent = globalSettings.modelSubmissionLabel;
+      document.getElementById("gateExpoText").textContent = globalSettings.exhibitionDatesLabel;
     }
 
     function selectYearAndEnter(phaseId) {
@@ -628,26 +923,6 @@
       syncFromServer(true, phaseId);
     }
 
-    function updatePhaseTabs() {
-      const tab2 = document.getElementById("tabPhase2");
-      const tab1 = document.getElementById("tabPhase1");
-      const activeClasses = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-[#4a0e17] shadow-sm";
-      const inactiveClasses = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-amber-100 hover:text-white";
-
-      tab2.className = activePhase === 2 ? activeClasses : inactiveClasses;
-      tab1.className = activePhase === 1 ? activeClasses : inactiveClasses;
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.remove("hidden");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 2800);
-    }
-
     function toggleMembers(leader) {
       const map = expandedMembersByPhase[activePhase];
       map[leader] = !map[leader];
@@ -656,17 +931,22 @@
 
     function handleEditIdeaClick(leader) {
       if (isIdeaEditingClosed()) {
-        openConsultDeptModal();
+        document.getElementById("consultDeptBodyText").innerHTML =
+          `The online window for submitting or editing model ideas closed on <strong>${escapeHtml(formatShortDeadline(globalSettings.ideaDeadlineIso))}</strong>.`;
+        const modal = document.getElementById("consultDeptModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
         return;
       }
 
-      const cfg = getCurrentConfig();
+      const cfg = phaseConfigs[activePhase];
+      const meta = PHASE_META[activePhase];
       const groupIndex = cfg.leaders.indexOf(leader);
-      const currentEntry = getCurrentIdeas()[leader];
+      const currentEntry = (ideasByPhase[activePhase] || {})[leader];
 
       editingLeader = leader;
       document.getElementById("ideaEditGroupBadge").textContent =
-        `Group ${groupIndex + 1} • ${cfg.yearLabel} (${cfg.phaseLabel})`;
+        `Group ${groupIndex + 1} • ${meta.yearLabel} (${meta.phaseLabel})`;
       document.getElementById("ideaEditTitle").textContent = leader;
       document.getElementById("ideaTitleInput").value = currentEntry?.title || "";
       document.getElementById("ideaDescInput").value = currentEntry?.description || "";
@@ -685,12 +965,6 @@
       modal.classList.remove("flex");
     }
 
-    function openConsultDeptModal() {
-      const modal = document.getElementById("consultDeptModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
     function closeConsultDeptModal() {
       const modal = document.getElementById("consultDeptModal");
       modal.classList.add("hidden");
@@ -698,13 +972,14 @@
     }
 
     function openHistoryModal(leader) {
-      const cfg = getCurrentConfig();
+      const cfg = phaseConfigs[activePhase];
+      const meta = PHASE_META[activePhase];
       const groupIndex = cfg.leaders.indexOf(leader);
-      const entry = getCurrentIdeas()[leader];
+      const entry = (ideasByPhase[activePhase] || {})[leader];
       const bodyEl = document.getElementById("historyModalBody");
 
       document.getElementById("historyModalSub").textContent =
-        `Group ${groupIndex + 1} • ${cfg.yearLabel} (${cfg.phaseLabel}) • Edit History`;
+        `Group ${groupIndex + 1} • ${meta.yearLabel} (${meta.phaseLabel}) • Edit History`;
       document.getElementById("historyModalTitle").textContent = leader;
 
       if (!entry || !entry.title) {
@@ -754,12 +1029,6 @@
       event.preventDefault();
       if (!editingLeader) return;
 
-      if (isIdeaEditingClosed()) {
-        closeIdeaEditModal();
-        openConsultDeptModal();
-        return;
-      }
-
       const title = document.getElementById("ideaTitleInput").value.trim();
       const description = document.getElementById("ideaDescInput").value.trim();
       const updatedBy = document.getElementById("ideaEditorNameInput").value.trim();
@@ -800,7 +1069,10 @@
         if (!res.ok) {
           if (res.status === 403) {
             closeIdeaEditModal();
-            openConsultDeptModal();
+            document.getElementById("consultDeptBodyText").textContent = data.error;
+            const modal = document.getElementById("consultDeptModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
           } else {
             showToast(data.error || "Could not save idea. Please retry.");
           }
@@ -809,9 +1081,12 @@
 
         if (data.rosters) rostersByPhase[phaseToSave] = data.rosters;
         if (data.ideas) ideasByPhase[phaseToSave] = data.ideas;
+        if (data.config) phaseConfigs[phaseToSave] = data.config;
         lastServerSnapshotByPhase[phaseToSave] = JSON.stringify({
           rosters: rostersByPhase[phaseToSave],
-          ideas: ideasByPhase[phaseToSave]
+          ideas: ideasByPhase[phaseToSave],
+          config: phaseConfigs[phaseToSave],
+          settings: globalSettings
         });
 
         closeIdeaEditModal();
@@ -827,31 +1102,24 @@
     }
 
     async function syncFromServer(forceRender = false, targetPhase = activePhase) {
-      if (isSaving) return;
-
+      if (isSaving || isAdminRoute()) return;
       const badge = document.getElementById("syncStatusBadge");
-      const cfg = PHASE_CONFIGS[targetPhase];
 
       try {
         const res = await fetch(`/api/teams?phase=${targetPhase}`, { cache: "no-store" });
         if (!res.ok) throw new Error("Failed");
         const data = await res.json();
 
-        if (data.rosters) {
-          rostersByPhase[targetPhase] = data.rosters;
-          for (const [leader, lockedMembers] of Object.entries(cfg.lockedSlots)) {
-            lockedMembers.forEach((m, idx) => {
-              rostersByPhase[targetPhase][leader][idx] = m;
-            });
-          }
-        }
-        if (data.ideas) {
-          ideasByPhase[targetPhase] = data.ideas;
-        }
+        if (data.rosters) rostersByPhase[targetPhase] = data.rosters;
+        if (data.ideas) ideasByPhase[targetPhase] = data.ideas;
+        if (data.config) phaseConfigs[targetPhase] = data.config;
+        if (data.settings) globalSettings = { ...globalSettings, ...data.settings };
 
         const snapshot = JSON.stringify({
           rosters: rostersByPhase[targetPhase],
-          ideas: ideasByPhase[targetPhase]
+          ideas: ideasByPhase[targetPhase],
+          config: phaseConfigs[targetPhase],
+          settings: globalSettings
         });
 
         if (badge) {
@@ -861,8 +1129,10 @@
 
         if (forceRender || snapshot !== lastServerSnapshotByPhase[targetPhase]) {
           lastServerSnapshotByPhase[targetPhase] = snapshot;
+          updateYearGateStats();
           if (targetPhase === activePhase) {
             render();
+            updateCountdown();
           }
         }
       } catch (err) {
@@ -873,29 +1143,57 @@
       }
     }
 
-    function renderPhaseChrome() {
-      const cfg = getCurrentConfig();
-      document.getElementById("headerSubtitle").innerHTML = cfg.subtitleHtml;
-      document.getElementById("cohortStat").innerHTML = cfg.cohortStatHtml;
-    }
+    function render() {
+      const cfg = phaseConfigs[activePhase];
+      const meta = PHASE_META[activePhase];
+      const cutoffStr = formatShortDeadline(globalSettings.ideaDeadlineIso);
 
-    function renderMetrics() {
-      const cfg = getCurrentConfig();
-      const ideas = getCurrentIdeas();
+      // Update tabs
+      const tab2 = document.getElementById("tabPhase2");
+      const tab1 = document.getElementById("tabPhase1");
+      const activeClasses = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-[#4a0e17] shadow-sm";
+      const inactiveClasses = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-amber-100 hover:text-white";
+      tab2.className = activePhase === 2 ? activeClasses : inactiveClasses;
+      tab1.className = activePhase === 1 ? activeClasses : inactiveClasses;
+      tab2.textContent = `1st Year (Phase 2 • ${phaseConfigs[2].leaders.length} Teams)`;
+      tab1.textContent = `2nd Year (Phase 1 • ${phaseConfigs[1].leaders.length} Teams)`;
+
+      // Header & Footer labels
+      document.getElementById("headerSubtitle").innerHTML =
+        `${escapeHtml(globalSettings.exhibitionDatesLabel)} • ${escapeHtml(meta.fullLabel)} • ${cfg.leaders.length} Groups • Idea Cutoff: <strong>${escapeHtml(cutoffStr)}</strong> • Model: <strong>${escapeHtml(globalSettings.modelSubmissionLabel)}</strong>`;
+      document.getElementById("countdownLabel").textContent = `Idea Edit Cutoff (${cutoffStr}):`;
+      document.getElementById("cohortStat").innerHTML =
+        `${escapeHtml(meta.yearLabel)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(meta.phaseLabel)})</span>`;
+      document.getElementById("modelDeadlineStat").innerHTML =
+        `${escapeHtml(globalSettings.modelSubmissionLabel)} <span class="text-xs font-normal text-slate-500">(Final)</span>`;
+      document.getElementById("footerTimelineText").textContent =
+        `Idea Edit Cutoff: ${cutoffStr} • Working Model: ${globalSettings.modelSubmissionLabel} • Exhibition: ${globalSettings.exhibitionDatesLabel}`;
+
+      // Custom Global Banner
+      const customBanner = document.getElementById("customGlobalBanner");
+      const customBannerText = document.getElementById("customGlobalBannerText");
+      if (globalSettings.bannerEnabled && globalSettings.bannerText.trim()) {
+        const themeClasses = {
+          amber: "bg-amber-50 border-amber-300 text-amber-950",
+          rose: "bg-rose-50 border-rose-300 text-rose-950",
+          emerald: "bg-emerald-50 border-emerald-300 text-emerald-950",
+          sky: "bg-sky-50 border-sky-300 text-sky-950"
+        };
+        customBanner.className = `rounded-xl px-4 py-3 text-sm font-medium border flex items-start gap-2.5 ${themeClasses[globalSettings.bannerType] || themeClasses.amber}`;
+        customBannerText.textContent = globalSettings.bannerText;
+      } else {
+        customBanner.className = "hidden";
+      }
+
+      // Metrics
+      const ideas = ideasByPhase[activePhase] || {};
       const totalGroups = cfg.leaders.length;
       let submitted = 0;
-
-      cfg.leaders.forEach((leader) => {
-        if (ideas[leader] && ideas[leader].title) {
-          submitted += 1;
-        }
-      });
-
+      cfg.leaders.forEach((l) => { if (ideas[l]?.title) submitted += 1; });
       document.getElementById("ideasSubmittedStat").textContent = `${submitted} / ${totalGroups}`;
-      document.getElementById("ideasPendingStat").textContent = totalGroups - submitted;
-    }
+      document.getElementById("ideasPendingStat").textContent = Math.max(0, totalGroups - submitted);
 
-    function renderBanner() {
+      // Cutoff Banner
       const closed = isIdeaEditingClosed();
       const banner = document.getElementById("statusBanner");
       const bannerText = document.getElementById("statusBannerText");
@@ -904,7 +1202,7 @@
       if (closed) {
         banner.classList.remove("hidden");
         bannerText.textContent =
-          "December 2 (11:59 PM) idea submission cutoff has passed. For any changes, please consult the Department of Mathematics. Working model submission: Dec 15.";
+          `The ${cutoffStr} idea submission cutoff has passed. For any changes, please consult the Department of Mathematics. Working model submission: ${globalSettings.modelSubmissionLabel}.`;
         pill.textContent = "Consult Dept";
         pill.className = "px-2 py-0.5 rounded bg-rose-500 text-white font-bold";
       } else {
@@ -912,12 +1210,14 @@
         pill.textContent = "Open";
         pill.className = "px-2 py-0.5 rounded bg-amber-400 text-[#4a0e17] font-bold";
       }
+
+      renderGroupsGrid();
     }
 
     function renderGroupsGrid() {
-      const cfg = getCurrentConfig();
-      const currentRosters = getCurrentRosters();
-      const currentIdeas = getCurrentIdeas();
+      const cfg = phaseConfigs[activePhase];
+      const currentRosters = rostersByPhase[activePhase] || {};
+      const currentIdeas = ideasByPhase[activePhase] || {};
       const expandedMap = expandedMembersByPhase[activePhase];
       const gridEl = document.getElementById("groupsGrid");
       const query = (document.getElementById("teamSearchInput").value || "").trim().toLowerCase();
@@ -926,12 +1226,7 @@
         if (!query) return true;
         const members = (currentRosters[leader] || []).filter(Boolean);
         const idea = currentIdeas[leader];
-        const haystack = [
-          leader,
-          ...members,
-          idea?.title || "",
-          idea?.description || ""
-        ].join(" ").toLowerCase();
+        const haystack = [leader, ...members, idea?.title || "", idea?.description || ""].join(" ").toLowerCase();
         return haystack.includes(query);
       });
 
@@ -971,12 +1266,8 @@
                       </button>`
                 }
               </div>
-              <h4 class="font-bold text-slate-900 text-sm leading-snug">
-                ${escapeHtml(idea.title)}
-              </h4>
-              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-                ${escapeHtml(idea.description)}
-              </p>
+              <h4 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(idea.title)}</h4>
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(idea.description)}</p>
               <div class="pt-1.5 border-t border-amber-200/70 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-1">
                 <span>Updated ${escapeHtml(formatTimestamp(idea.updatedAt))}</span>
                 <span>${idea.updatedBy ? `by <strong>${escapeHtml(idea.updatedBy)}</strong>` : "by Anonymous"}</span>
@@ -1053,21 +1344,12 @@
       }).join("");
     }
 
-    function render() {
-      updatePhaseTabs();
-      renderPhaseChrome();
-      renderMetrics();
-      renderBanner();
-      renderGroupsGrid();
-    }
-
     function updateCountdown() {
-      const diff = IDEA_DEADLINE_MS - Date.now();
+      const diff = getIdeaDeadlineMs() - Date.now();
       const timerEl = document.getElementById("countdownTimer");
 
       if (diff <= 0) {
         timerEl.textContent = "00d : 00h : 00m : 00s";
-        renderBanner();
         return;
       }
 
@@ -1081,14 +1363,15 @@
     }
 
     function copyWhatsAppSummary() {
-      const cfg = getCurrentConfig();
-      const currentRosters = getCurrentRosters();
-      const currentIdeas = getCurrentIdeas();
+      const cfg = phaseConfigs[activePhase];
+      const meta = PHASE_META[activePhase];
+      const currentRosters = rostersByPhase[activePhase] || {};
+      const currentIdeas = ideasByPhase[activePhase] || {};
       const lines = [
-        cfg.whatsappHeader,
-        "Alva's Nudisiri Virasat (Jan 6 – Jan 10)",
+        `*GANITHASIRI — ${meta.fullLabel}*`,
+        `Alva's Nudisiri Virasat (${globalSettings.exhibitionDatesLabel})`,
         "_As instructed by Department of Mathematics_",
-        "Idea Cutoff: Dec 2, 11:59 PM | Working Model: Dec 15",
+        `Idea Cutoff: ${formatShortDeadline(globalSettings.ideaDeadlineIso)} | Working Model: ${globalSettings.modelSubmissionLabel}`,
         ""
       ];
 
@@ -1100,7 +1383,6 @@
         if (idea && idea.title) {
           lines.push(`Model Title: *${idea.title}*`);
           lines.push(`Description: ${idea.description}`);
-          lines.push(`Updated: ${formatTimestamp(idea.updatedAt)}${idea.updatedBy ? ` (${idea.updatedBy})` : ""}`);
         } else {
           lines.push(`Model Idea: _Pending_`);
         }
@@ -1108,33 +1390,24 @@
       });
 
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        showToast("Copied WhatsApp summary with ideas");
-      }).catch(() => {
-        showToast("Could not copy");
-      });
+        showToast("Copied WhatsApp summary");
+      }).catch(() => showToast("Could not copy"));
     }
 
     function exportCSV() {
-      const cfg = getCurrentConfig();
-      const currentRosters = getCurrentRosters();
-      const currentIdeas = getCurrentIdeas();
-      const headers = [
-        "Group",
-        "Cohort",
-        "Team Leader",
-        "Team Members",
-        "Model Title",
-        "Model Description",
-        "Updated By",
-        "Last Updated"
-      ].map((h) => `"${h}"`).join(",");
+      const cfg = phaseConfigs[activePhase];
+      const meta = PHASE_META[activePhase];
+      const currentRosters = rostersByPhase[activePhase] || {};
+      const currentIdeas = ideasByPhase[activePhase] || {};
+      const headers = ["Group", "Cohort", "Team Leader", "Team Members", "Model Title", "Model Description", "Updated By", "Last Updated"]
+        .map((h) => `"${h}"`).join(",");
 
       const rows = cfg.leaders.map((leader, idx) => {
         const members = (currentRosters[leader] || []).filter(Boolean).join("; ");
         const idea = currentIdeas[leader] || {};
         const cols = [
           `Group ${idx + 1}`,
-          cfg.fullLabel,
+          meta.fullLabel,
           leader,
           members,
           idea.title || "",
@@ -1149,18 +1422,578 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = cfg.csvFilename;
+      a.download = `ganithasiri-phase${activePhase}-export.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("CSV downloaded");
     }
 
-    render();
-    openYearGateModal();
-    updateCountdown();
-    syncFromServer(true, 2);
-    syncFromServer(false, 1);
+    // ================= ADMIN PANEL LOGIC =================
+    async function initAdminScreen() {
+      if (adminPinSession) {
+        const ok = await fetchAdminFullState(adminPinSession);
+        if (ok) {
+          showUnlockedAdmin();
+          return;
+        }
+        adminPinSession = "";
+        sessionStorage.removeItem("ganithasiri_admin_pin");
+      }
+      document.getElementById("adminPinGate").classList.remove("hidden");
+      document.getElementById("adminWorkspace").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.remove("flex");
+      setTimeout(() => document.getElementById("adminPinInput").focus(), 40);
+    }
 
+    async function submitAdminPin(e) {
+      e.preventDefault();
+      const input = document.getElementById("adminPinInput");
+      const errEl = document.getElementById("adminPinError");
+      const btn = document.getElementById("adminPinSubmitBtn");
+      const pin = input.value.trim();
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      const ok = await fetchAdminFullState(pin);
+      btn.disabled = false;
+      btn.textContent = "Unlock Admin Control";
+
+      if (ok) {
+        adminPinSession = pin;
+        sessionStorage.setItem("ganithasiri_admin_pin", pin);
+        input.value = "";
+        showUnlockedAdmin();
+        showToast("Admin access unlocked");
+      } else {
+        errEl.classList.remove("hidden");
+        input.focus();
+      }
+    }
+
+    function lockAdminSession() {
+      adminPinSession = "";
+      sessionStorage.removeItem("ganithasiri_admin_pin");
+      initAdminScreen();
+    }
+
+    async function fetchAdminFullState(pin) {
+      try {
+        const res = await fetch("/api/teams", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "admin_auth", pin })
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data.ok) return false;
+
+        globalSettings = data.settings;
+        for (const pid of [1, 2]) {
+          if (data.phases[pid]) {
+            rostersByPhase[pid] = data.phases[pid].rosters;
+            ideasByPhase[pid] = data.phases[pid].ideas;
+            phaseConfigs[pid] = data.phases[pid].config;
+            adminDraftRosters[pid] = JSON.parse(JSON.stringify(data.phases[pid].rosters));
+            adminDraftConfig[pid] = JSON.parse(JSON.stringify(data.phases[pid].config));
+          }
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function showUnlockedAdmin() {
+      document.getElementById("adminPinGate").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.remove("hidden");
+      document.getElementById("adminWorkspace").classList.add("flex");
+      populateGlobalSettingsForm();
+      renderAdminWorkspace();
+    }
+
+    function switchAdminTab(tab) {
+      adminActiveTab = tab;
+      renderAdminWorkspace();
+    }
+
+    function switchAdminPhase(phaseId) {
+      adminActivePhase = phaseId;
+      renderAdminWorkspace();
+    }
+
+    function renderAdminWorkspace() {
+      const tabs = ["rosters", "ideas", "structure", "global"];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`adminNav${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const sec = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const isActive = adminActiveTab === t;
+        btn.className = isActive
+          ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-[#4a0e17] cursor-pointer"
+          : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100 hover:bg-white/10 cursor-pointer";
+        sec.classList.toggle("hidden", !isActive);
+      });
+
+      const phaseWrap = document.getElementById("adminPhaseSelectorWrap");
+      phaseWrap.classList.toggle("hidden", adminActiveTab === "global");
+
+      const p2Btn = document.getElementById("adminPhaseBtn2");
+      const p1Btn = document.getElementById("adminPhaseBtn1");
+      p2Btn.className = adminActivePhase === 2
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-[#4a0e17] cursor-pointer"
+        : "px-3 py-1 rounded-lg text-xs font-semibold text-amber-100 cursor-pointer";
+      p1Btn.className = adminActivePhase === 1
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-[#4a0e17] cursor-pointer"
+        : "px-3 py-1 rounded-lg text-xs font-semibold text-amber-100 cursor-pointer";
+
+      if (adminActiveTab === "rosters") renderAdminRostersTab();
+      if (adminActiveTab === "ideas") renderAdminIdeasTab();
+      if (adminActiveTab === "structure") renderAdminStructureTab();
+    }
+
+    // --- Admin Tab 1: Rosters ---
+    function renderAdminRostersTab() {
+      const cfg = phaseConfigs[adminActivePhase];
+      const draft = adminDraftRosters[adminActivePhase];
+      const assignedSet = new Set(cfg.leaders);
+      Object.values(draft).flat().forEach((name) => { if (name) assignedSet.add(name); });
+
+      const unassigned = cfg.allStudents.filter((s) => !assignedSet.has(s));
+      const box = document.getElementById("adminUnassignedBox");
+      box.innerHTML = unassigned.length > 0
+        ? `<span class="font-bold text-amber-950">Unassigned Students (${unassigned.length}):</span> <span class="text-slate-700">${unassigned.map(escapeHtml).join(", ")}</span>`
+        : `<span class="font-bold text-emerald-800">All ${cfg.allStudents.length} students are assigned to teams!</span>`;
+
+      const grid = document.getElementById("adminRostersGrid");
+      grid.innerHTML = cfg.leaders.map((leader, gIdx) => {
+        const slotCount = cfg.slotCounts[leader] ?? 4;
+        const slots = draft[leader] || Array(slotCount).fill(null);
+
+        const slotRows = Array.from({ length: slotCount }, (_, slotIdx) => {
+          const currentVal = slots[slotIdx] || "";
+          const options = cfg.allStudents
+            .filter((s) => !cfg.leaders.includes(s))
+            .map((student) => {
+              const takenElsewhere = assignedSet.has(student) && student !== currentVal;
+              return `<option value="${escapeHtml(student)}" ${student === currentVal ? "selected" : ""} ${takenElsewhere ? "disabled" : ""}>
+                ${escapeHtml(student)}${takenElsewhere ? " (Assigned)" : ""}
+              </option>`;
+            }).join("");
+
+          return `
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono-num text-slate-400 w-5">#${slotIdx + 1}</span>
+              <select
+                onchange="onAdminRosterSlotChange('${leader.replace(/'/g, "\\'")}', ${slotIdx}, this.value)"
+                class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#6b1422]"
+              >
+                <option value="">-- Empty Slot --</option>
+                ${options}
+              </select>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs">
+            <div class="px-4 py-3 bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white">
+              <div class="text-[10px] uppercase tracking-wider text-amber-200 font-semibold">Group ${gIdx + 1} • Leader</div>
+              <div class="font-bold text-sm truncate">${escapeHtml(leader)}</div>
+            </div>
+            <div class="p-3.5 space-y-2">
+              ${slotRows}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onAdminRosterSlotChange(leader, slotIdx, value) {
+      adminDraftRosters[adminActivePhase][leader][slotIdx] = value || null;
+      renderAdminRostersTab();
+    }
+
+    function adminAutoFillRemaining() {
+      const cfg = phaseConfigs[adminActivePhase];
+      const draft = adminDraftRosters[adminActivePhase];
+      const assigned = new Set(cfg.leaders);
+      Object.values(draft).flat().forEach((n) => { if (n) assigned.add(n); });
+
+      const remaining = cfg.allStudents.filter((s) => !assigned.has(s));
+      for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+      }
+
+      let idx = 0;
+      for (const leader of cfg.leaders) {
+        const count = cfg.slotCounts[leader] ?? 4;
+        for (let s = 0; s < count; s++) {
+          if (!draft[leader][s] && idx < remaining.length) {
+            draft[leader][s] = remaining[idx++];
+          }
+        }
+      }
+      renderAdminRostersTab();
+      showToast("Empty slots filled in draft — click Save Roster Changes");
+    }
+
+    async function adminSaveRosters() {
+      try {
+        const res = await fetch(`/api/teams?phase=${adminActivePhase}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_save_rosters",
+            pin: adminPinSession,
+            phase: adminActivePhase,
+            rosters: adminDraftRosters[adminActivePhase]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to save rosters");
+          return;
+        }
+        rostersByPhase[adminActivePhase] = data.rosters;
+        adminDraftRosters[adminActivePhase] = JSON.parse(JSON.stringify(data.rosters));
+        renderAdminRostersTab();
+        showToast("Rosters saved live to Neon DB!");
+      } catch (err) {
+        showToast("Network error saving rosters");
+      }
+    }
+
+    // --- Admin Tab 2: Ideas Override ---
+    function renderAdminIdeasTab() {
+      const cfg = phaseConfigs[adminActivePhase];
+      const ideas = ideasByPhase[adminActivePhase] || {};
+      const grid = document.getElementById("adminIdeasGrid");
+
+      grid.innerHTML = cfg.leaders.map((leader, idx) => {
+        const idea = ideas[leader];
+        const escapedLeader = leader.replace(/'/g, "\\'");
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#6b1422]">Group ${idx + 1} • ${escapeHtml(leader)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded font-semibold ${idea?.title ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-slate-500"}">
+                  ${idea?.title ? "Submitted" : "Pending"}
+                </span>
+              </div>
+              ${
+                idea?.title
+                  ? `
+                    <h4 class="font-bold text-slate-900 text-sm mt-2">${escapeHtml(idea.title)}</h4>
+                    <p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${escapeHtml(idea.description)}</p>
+                    <div class="text-[11px] text-slate-400 mt-2">
+                      Last updated ${escapeHtml(formatTimestamp(idea.updatedAt))} ${idea.updatedBy ? `by ${escapeHtml(idea.updatedBy)}` : ""}
+                    </div>
+                  `
+                  : `<p class="text-xs text-slate-400 italic mt-2">No model idea submitted yet.</p>`
+              }
+            </div>
+            <div class="pt-2 border-t border-stone-100 flex justify-end">
+              <button type="button" onclick="openAdminIdeaModal('${escapedLeader}')" class="px-3.5 py-1.5 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white text-xs font-bold cursor-pointer">
+                ${idea?.title ? "Edit / Delete Idea" : "+ Add Idea as Admin"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openAdminIdeaModal(leader) {
+      adminEditingIdeaLeader = leader;
+      const idea = (ideasByPhase[adminActivePhase] || {})[leader];
+      document.getElementById("adminIdeaModalLeader").textContent = leader;
+      document.getElementById("adminIdeaTitleInput").value = idea?.title || "";
+      document.getElementById("adminIdeaDescInput").value = idea?.description || "";
+      document.getElementById("adminIdeaEditorInput").value = "Department Admin";
+      const modal = document.getElementById("adminIdeaModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAdminIdeaModal() {
+      adminEditingIdeaLeader = null;
+      const modal = document.getElementById("adminIdeaModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function submitAdminIdeaModal(e) {
+      e.preventDefault();
+      if (!adminEditingIdeaLeader) return;
+
+      const title = document.getElementById("adminIdeaTitleInput").value.trim();
+      const description = document.getElementById("adminIdeaDescInput").value.trim();
+      const updatedBy = document.getElementById("adminIdeaEditorInput").value.trim();
+
+      try {
+        const res = await fetch(`/api/teams?phase=${adminActivePhase}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_save_idea",
+            pin: adminPinSession,
+            phase: adminActivePhase,
+            leader: adminEditingIdeaLeader,
+            title,
+            description,
+            updatedBy
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to save idea");
+          return;
+        }
+        ideasByPhase[adminActivePhase] = data.ideas;
+        closeAdminIdeaModal();
+        renderAdminIdeasTab();
+        showToast("Idea updated live!");
+      } catch (err) {
+        showToast("Network error saving idea");
+      }
+    }
+
+    async function adminDeleteCurrentIdea() {
+      if (!adminEditingIdeaLeader) return;
+      if (!confirm(`Delete the submitted model idea for ${adminEditingIdeaLeader}?`)) return;
+
+      try {
+        const res = await fetch(`/api/teams?phase=${adminActivePhase}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_save_idea",
+            pin: adminPinSession,
+            phase: adminActivePhase,
+            leader: adminEditingIdeaLeader,
+            deleteIdea: true
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to delete idea");
+          return;
+        }
+        ideasByPhase[adminActivePhase] = data.ideas;
+        closeAdminIdeaModal();
+        renderAdminIdeasTab();
+        showToast("Idea removed");
+      } catch (err) {
+        showToast("Network error deleting idea");
+      }
+    }
+
+    // --- Admin Tab 3: Leaders, Slots & Students ---
+    function renderAdminStructureTab() {
+      const cfg = adminDraftConfig[adminActivePhase] || JSON.parse(JSON.stringify(phaseConfigs[adminActivePhase]));
+      adminDraftConfig[adminActivePhase] = cfg;
+
+      const listEl = document.getElementById("adminLeadersList");
+      listEl.innerHTML = cfg.leaders.map((leader, idx) => {
+        const count = cfg.slotCounts[leader] ?? 4;
+        return `
+          <div class="flex items-center gap-2 bg-stone-50 p-2 rounded-xl border border-stone-200">
+            <span class="text-xs font-mono-num text-slate-400 w-5">${idx + 1}.</span>
+            <input
+              type="text"
+              value="${escapeHtml(leader)}"
+              onchange="adminRenameLeader(${idx}, this.value)"
+              class="flex-1 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 bg-white"
+            />
+            <label class="flex items-center gap-1 text-xs text-slate-600">
+              Slots:
+              <input
+                type="number"
+                min="0"
+                max="20"
+                value="${count}"
+                onchange="adminChangeSlotCount('${leader.replace(/'/g, "\\'")}', this.value)"
+                class="w-14 px-2 py-1 text-xs text-center font-mono-num rounded-lg border border-slate-300 bg-white"
+              />
+            </label>
+            <button
+              type="button"
+              onclick="adminRemoveLeader(${idx})"
+              title="Remove leader"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      const textarea = document.getElementById("adminStudentsTextarea");
+      textarea.value = cfg.allStudents.join("\n");
+      updateAdminStudentCountLabel();
+    }
+
+    function updateAdminStudentCountLabel() {
+      const lines = document.getElementById("adminStudentsTextarea").value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      document.getElementById("adminStudentCountLabel").textContent = `${lines.length} students`;
+    }
+
+    function adminRenameLeader(idx, newName) {
+      const cfg = adminDraftConfig[adminActivePhase];
+      const clean = newName.trim().toUpperCase();
+      const oldName = cfg.leaders[idx];
+      if (!clean || clean === oldName) return;
+
+      const slots = cfg.slotCounts[oldName] ?? 4;
+      delete cfg.slotCounts[oldName];
+      cfg.leaders[idx] = clean;
+      cfg.slotCounts[clean] = slots;
+      renderAdminStructureTab();
+    }
+
+    function adminChangeSlotCount(leader, val) {
+      const cfg = adminDraftConfig[adminActivePhase];
+      const num = Math.max(0, Math.min(20, Number(val) || 0));
+      cfg.slotCounts[leader] = num;
+    }
+
+    function adminAddLeader() {
+      const cfg = adminDraftConfig[adminActivePhase];
+      const nameInput = document.getElementById("adminNewLeaderName");
+      const slotsInput = document.getElementById("adminNewLeaderSlots");
+      const name = nameInput.value.trim().toUpperCase();
+      const slots = Math.max(0, Math.min(20, Number(slotsInput.value) || 4));
+
+      if (!name) return;
+      if (cfg.leaders.includes(name)) {
+        showToast("Leader already exists in this phase");
+        return;
+      }
+
+      cfg.leaders.push(name);
+      cfg.slotCounts[name] = slots;
+      const textarea = document.getElementById("adminStudentsTextarea");
+      const currentLines = textarea.value.split("\n").map((s) => s.trim()).filter(Boolean);
+      if (!currentLines.includes(name)) {
+        currentLines.push(name);
+        cfg.allStudents = currentLines;
+      }
+
+      nameInput.value = "";
+      renderAdminStructureTab();
+    }
+
+    function adminRemoveLeader(idx) {
+      const cfg = adminDraftConfig[adminActivePhase];
+      const removed = cfg.leaders[idx];
+      if (!confirm(`Remove team leader "${removed}" and their group?`)) return;
+      cfg.leaders.splice(idx, 1);
+      delete cfg.slotCounts[removed];
+      renderAdminStructureTab();
+    }
+
+    async function adminSaveStructure() {
+      const cfg = adminDraftConfig[adminActivePhase];
+      const students = document.getElementById("adminStudentsTextarea").value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      cfg.allStudents = Array.from(new Set(students));
+
+      try {
+        const res = await fetch(`/api/teams?phase=${adminActivePhase}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_save_phase_config",
+            pin: adminPinSession,
+            phase: adminActivePhase,
+            config: cfg
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to save structure");
+          return;
+        }
+        phaseConfigs[adminActivePhase] = data.config;
+        rostersByPhase[adminActivePhase] = data.rosters;
+        ideasByPhase[adminActivePhase] = data.ideas;
+        adminDraftConfig[adminActivePhase] = JSON.parse(JSON.stringify(data.config));
+        adminDraftRosters[adminActivePhase] = JSON.parse(JSON.stringify(data.rosters));
+        renderAdminStructureTab();
+        showToast("Cohort structure saved live!");
+      } catch (err) {
+        showToast("Network error saving structure");
+      }
+    }
+
+    // --- Admin Tab 4: Global Settings ---
+    function isoToIstDatetimeLocal(isoString) {
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "2026-12-02T23:59";
+      // Convert to IST (+05:30)
+      const istMs = date.getTime() + 5.5 * 60 * 60 * 1000;
+      return new Date(istMs).toISOString().slice(0, 16);
+    }
+
+    function populateGlobalSettingsForm() {
+      document.getElementById("adminIdeaDeadlineInput").value = isoToIstDatetimeLocal(globalSettings.ideaDeadlineIso);
+      document.getElementById("adminModelLabelInput").value = globalSettings.modelSubmissionLabel || "";
+      document.getElementById("adminExpoLabelInput").value = globalSettings.exhibitionDatesLabel || "";
+      document.getElementById("adminBannerEnabledInput").checked = Boolean(globalSettings.bannerEnabled);
+      document.getElementById("adminBannerTextInput").value = globalSettings.bannerText || "";
+      document.getElementById("adminBannerTypeInput").value = globalSettings.bannerType || "amber";
+      document.getElementById("adminNewPinInput").value = globalSettings.adminPin || adminPinSession;
+    }
+
+    async function adminSaveGlobalSettings() {
+      const rawDt = document.getElementById("adminIdeaDeadlineInput").value;
+      const ideaDeadlineIso = rawDt ? `${rawDt}:00+05:30` : globalSettings.ideaDeadlineIso;
+      const nextPin = document.getElementById("adminNewPinInput").value.trim() || adminPinSession;
+
+      const payload = {
+        ideaDeadlineIso,
+        modelSubmissionLabel: document.getElementById("adminModelLabelInput").value.trim() || "Dec 15",
+        exhibitionDatesLabel: document.getElementById("adminExpoLabelInput").value.trim() || "Jan 6 – Jan 10",
+        bannerEnabled: document.getElementById("adminBannerEnabledInput").checked,
+        bannerText: document.getElementById("adminBannerTextInput").value.trim(),
+        bannerType: document.getElementById("adminBannerTypeInput").value,
+        adminPin: nextPin
+      };
+
+      try {
+        const res = await fetch("/api/teams", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_save_settings",
+            pin: adminPinSession,
+            settings: payload
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to save global settings");
+          return;
+        }
+        globalSettings = data.settings;
+        adminPinSession = nextPin;
+        sessionStorage.setItem("ganithasiri_admin_pin", nextPin);
+        showToast("Global settings updated live!");
+      } catch (err) {
+        showToast("Network error saving global settings");
+      }
+    }
+
+    // ================= BOOT =================
+    initRouteView();
     setInterval(updateCountdown, 1000);
     setInterval(() => syncFromServer(false, activePhase), 5000);
   </script>
