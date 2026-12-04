@@ -1,17 +1,19 @@
 import { neon } from '@neondatabase/serverless';
 
 const DEFAULT_PIN = "890";
+const DEFAULT_TEACHER_PIN = "1234";
 const PHASE_IDS = [1, 2, 3];
 
 const DEFAULT_GLOBAL_SETTINGS = {
-  ideaDeadlineIso: "2026-12-02T23:59:00+05:30",
+  ideaDeadlineIso: "2026-12-12T23:59:00+05:30",
   noDeadline: false,
   modelSubmissionLabel: "Dec 15",
   exhibitionDatesLabel: "Jan 6 – Jan 10",
   bannerEnabled: false,
   bannerText: "",
   bannerType: "amber",
-  adminPin: DEFAULT_PIN
+  adminPin: DEFAULT_PIN,
+  teacherPin: DEFAULT_TEACHER_PIN
 };
 
 const DEFAULT_PHASES = {
@@ -206,12 +208,13 @@ function normalizeGlobalSettings(raw) {
     bannerEnabled: Boolean(raw.bannerEnabled),
     bannerText: typeof raw.bannerText === 'string' ? raw.bannerText : "",
     bannerType: ["amber", "rose", "emerald", "sky"].includes(raw.bannerType) ? raw.bannerType : "amber",
-    adminPin: typeof raw.adminPin === 'string' && raw.adminPin.trim() ? raw.adminPin.trim() : DEFAULT_PIN
+    adminPin: typeof raw.adminPin === 'string' && raw.adminPin.trim() ? raw.adminPin.trim() : DEFAULT_PIN,
+    teacherPin: typeof raw.teacherPin === 'string' && raw.teacherPin.trim() ? raw.teacherPin.trim() : DEFAULT_TEACHER_PIN
   };
 }
 
 function stripPinForPublic(settings) {
-  const { adminPin, ...publicSettings } = settings;
+  const { adminPin, teacherPin, ...publicSettings } = settings;
   return publicSettings;
 }
 
@@ -380,6 +383,88 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const body = req.body || {};
       const action = body.action || 'save_idea';
+
+      // --- TEACHER REVIEW ACTIONS (Protected by Teacher PIN: 1234) ---
+      if (action.startsWith('teacher_')) {
+        const providedPin = String(body.pin || '').trim();
+        if (!providedPin || providedPin !== globalSettings.teacherPin) {
+          return res.status(401).json({ error: 'Invalid Teacher PIN.' });
+        }
+
+        // Verify PIN & load full state for all phases
+        if (action === 'teacher_auth') {
+          const allPhaseRows = await sql`
+            SELECT id, rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas, config
+            FROM team_allocations
+            WHERE id IN (1, 2, 3)
+          `;
+          const phasesPayload = {};
+          for (const pid of PHASE_IDS) {
+            const row = allPhaseRows.find(r => r.id === pid);
+            const pCfg = normalizePhaseConfig(row?.config, pid);
+            phasesPayload[pid] = {
+              rosters: row?.rosters || createDefaultRosters(pCfg),
+              ideas: row?.ideas || {},
+              config: pCfg,
+              autoAssigned: Boolean(row?.auto_assigned)
+            };
+          }
+          return res.status(200).json({
+            ok: true,
+            settings: stripPinForPublic(globalSettings),
+            phases: phasesPayload
+          });
+        }
+
+        // Approve, Reject, or Reset Review Status + Optional Teacher Remarks
+        if (action === 'teacher_review_idea') {
+          const { leader, status, comment, reviewerName } = body;
+          if (!leader || !config.leaders.includes(leader)) {
+            return res.status(400).json({ error: 'Invalid team leader.' });
+          }
+
+          const existing = ideas[leader];
+          if (!existing || !existing.title) {
+            return res.status(400).json({ error: 'This team has not submitted an idea yet.' });
+          }
+
+          const allowedStatuses = ['approved', 'rejected', 'pending'];
+          const cleanStatus = allowedStatuses.includes(status) ? status : 'pending';
+          const cleanComment = typeof comment === 'string' ? comment.trim() : '';
+          const cleanReviewer = typeof reviewerName === 'string' && reviewerName.trim()
+            ? reviewerName.trim()
+            : 'Faculty Reviewer';
+          const nowIso = new Date().toISOString();
+
+          const nextEntry = {
+            ...existing,
+            reviewStatus: cleanStatus,
+            teacherComment: cleanComment,
+            reviewedBy: cleanStatus === 'pending' ? '' : cleanReviewer,
+            reviewedAt: cleanStatus === 'pending' ? '' : nowIso
+          };
+
+          const patch = JSON.stringify({ [leader]: nextEntry });
+          const updatedRows = await sql`
+            UPDATE team_allocations
+            SET ideas = COALESCE(ideas, '{}'::jsonb) || ${patch}::jsonb,
+                updated_at = NOW()
+            WHERE id = ${phaseId}
+            RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, config, auto_assigned
+          `;
+
+          const updated = updatedRows[0];
+          return res.status(200).json({
+            ok: true,
+            phase: phaseId,
+            rosters: updated.rosters,
+            ideas: updated.ideas,
+            config: updated.config
+          });
+        }
+
+        return res.status(400).json({ error: 'Unknown teacher action.' });
+      }
 
       // --- ADMIN ACTIONS (Protected by PIN) ---
       if (action.startsWith('admin_')) {
@@ -612,6 +697,13 @@ export default async function handler(req, res) {
 
       const nowIso = new Date().toISOString();
       const existing = ideas[leader];
+
+      if (existing && existing.reviewStatus === 'approved') {
+        return res.status(403).json({
+          error: 'This model idea has already been approved by faculty and is locked.'
+        });
+      }
+
       const history = Array.isArray(existing?.history) ? [...existing.history] : [];
 
       if (existing && existing.title) {
@@ -619,7 +711,11 @@ export default async function handler(req, res) {
           title: existing.title,
           description: existing.description || '',
           updatedBy: existing.updatedBy || '',
-          updatedAt: existing.updatedAt || nowIso
+          updatedAt: existing.updatedAt || nowIso,
+          reviewStatus: existing.reviewStatus || 'pending',
+          teacherComment: existing.teacherComment || '',
+          reviewedBy: existing.reviewedBy || '',
+          reviewedAt: existing.reviewedAt || ''
         });
       }
 
@@ -628,6 +724,10 @@ export default async function handler(req, res) {
         description: cleanDescription,
         updatedBy: cleanEditor,
         updatedAt: nowIso,
+        reviewStatus: 'pending',
+        teacherComment: '',
+        reviewedBy: '',
+        reviewedAt: '',
         history
       };
 
