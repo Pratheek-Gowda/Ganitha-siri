@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 
 const DEFAULT_PIN = "890";
+const PHASE_IDS = [1, 2, 3];
 
 const DEFAULT_GLOBAL_SETTINGS = {
   ideaDeadlineIso: "2026-12-02T23:59:00+05:30",
@@ -111,6 +112,37 @@ const DEFAULT_PHASES = {
     },
     lockedSlots: {},
     deadlineIso: "2026-11-30T23:59:00+05:30"
+  },
+  3: {
+    leaders: [
+      "KHUSHI MANNUR",
+      "NEHER ARSHIYA",
+      "MEGHA",
+      "VIDYADHAR SIDDANAGOUD MANGALORE",
+      "BHUVAN YESHWANTH B N"
+    ],
+    allStudents: [
+      "KHUSHI MANNUR", "DEEPALI J", "SHRADDHA", "ARSHITHA", "SHREEDEVI", "SHREYA",
+      "NEHER ARSHIYA", "ADITHI P SHETTY", "SHREYA SALIAN", "PRINCITA DSOUZA", "KHATHIJA SHAMIYA", "VARSHA",
+      "MEGHA", "POORNIMA", "VIDYASHREE", "PRANAMYA", "K PRARTHANA", "PUNYASHREE",
+      "VIDYADHAR SIDDANAGOUD MANGALORE", "GANESH CHIDANANDA HEGDE", "ADARSH", "PRANITH", "PRASHANTHI", "RAKSHITHA M",
+      "BHUVAN YESHWANTH B N", "SUBRAMANYA NADUVINAMANI", "AKASH BANGERA", "ANGELO MATHEW JOSEPH", "KARTIK AMBIGER", "NISHMA POOJARY"
+    ],
+    slotCounts: {
+      "KHUSHI MANNUR": 5,
+      "NEHER ARSHIYA": 5,
+      "MEGHA": 5,
+      "VIDYADHAR SIDDANAGOUD MANGALORE": 5,
+      "BHUVAN YESHWANTH B N": 5
+    },
+    lockedSlots: {
+      "KHUSHI MANNUR": ["DEEPALI J", "SHRADDHA", "ARSHITHA", "SHREEDEVI", "SHREYA"],
+      "NEHER ARSHIYA": ["ADITHI P SHETTY", "SHREYA SALIAN", "PRINCITA DSOUZA", "KHATHIJA SHAMIYA", "VARSHA"],
+      "MEGHA": ["POORNIMA", "VIDYASHREE", "PRANAMYA", "K PRARTHANA", "PUNYASHREE"],
+      "VIDYADHAR SIDDANAGOUD MANGALORE": ["GANESH CHIDANANDA HEGDE", "ADARSH", "PRANITH", "PRASHANTHI", "RAKSHITHA M"],
+      "BHUVAN YESHWANTH B N": ["SUBRAMANYA NADUVINAMANI", "AKASH BANGERA", "ANGELO MATHEW JOSEPH", "KARTIK AMBIGER", "NISHMA POOJARY"]
+    },
+    deadlineIso: "2026-12-02T23:59:00+05:30"
   }
 };
 
@@ -129,7 +161,7 @@ function createDefaultRosters(config) {
 }
 
 function normalizePhaseConfig(rawConfig, phaseId) {
-  const fallback = DEFAULT_PHASES[phaseId];
+  const fallback = DEFAULT_PHASES[phaseId] || DEFAULT_PHASES[2];
   if (!rawConfig || typeof rawConfig !== 'object' || !Array.isArray(rawConfig.leaders)) {
     return JSON.parse(JSON.stringify(fallback));
   }
@@ -186,7 +218,7 @@ function stripPinForPublic(settings) {
 export default async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
   const phaseParam = Number(req.query?.phase || req.body?.phase || 2);
-  const phaseId = phaseParam === 1 ? 1 : 2;
+  const phaseId = PHASE_IDS.includes(phaseParam) ? phaseParam : 2;
 
   try {
     // Ensure schema columns exist
@@ -229,7 +261,7 @@ export default async function handler(req, res) {
 
     let globalSettings = normalizeGlobalSettings(globalRows[0]?.config);
 
-    // 2. Load or initialize requested Phase row (id = 1 or 2)
+    // 2. Load or initialize requested Phase row (id = 1, 2, or 3)
     let rows = await sql`
       SELECT rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas, config
       FROM team_allocations
@@ -356,15 +388,15 @@ export default async function handler(req, res) {
           return res.status(401).json({ error: 'Invalid Admin PIN.' });
         }
 
-        // Verify PIN & load full admin state for both phases
+        // Verify PIN & load full admin state for all phases
         if (action === 'admin_auth') {
           const allPhaseRows = await sql`
             SELECT id, rosters, auto_assigned, COALESCE(ideas, '{}'::jsonb) AS ideas, config
             FROM team_allocations
-            WHERE id IN (1, 2)
+            WHERE id IN (1, 2, 3)
           `;
           const phasesPayload = {};
-          for (const pid of [1, 2]) {
+          for (const pid of PHASE_IDS) {
             const row = allPhaseRows.find(r => r.id === pid);
             const pCfg = normalizePhaseConfig(row?.config, pid);
             phasesPayload[pid] = {
@@ -416,7 +448,6 @@ export default async function handler(req, res) {
             nextRosters[leader] = arr;
           }
 
-          // Keep ideas for existing leaders; preserve legacy ideas if leader still exists
           const nextIdeas = {};
           for (const leader of nextConfig.leaders) {
             if (ideas[leader]) {
@@ -480,7 +511,7 @@ export default async function handler(req, res) {
           });
         }
 
-        // Admin Edit or Delete a Team's Idea (Bypasses Dec 2 Deadline)
+        // Admin Edit or Delete a Team's Idea (Bypasses Deadline)
         if (action === 'admin_save_idea') {
           const { leader, title, description, updatedBy, deleteIdea } = body;
           if (!leader || !config.leaders.includes(leader)) {
