@@ -131,7 +131,7 @@
             <ul id="gateGuidelinesList" class="list-disc pl-4 space-y-1 leading-relaxed">
               <li>Team rosters are finalized. All submitted ideas are visible openly so groups avoid duplicate models.</li>
               <li>Enter a clear <strong>short model title</strong> and a brief description of how your working model functions.</li>
-              <li>Ideas remain editable/overwritable until <strong id="gateCutoffText">Dec 2, 11:59 PM</strong>. Every edit is logged in version history.</li>
+              <li>Ideas remain editable/overwritable until <strong id="gateCutoffText">Dec 12, 11:59 PM</strong>. Every edit and faculty decision is logged in version history.</li>
               <li>Working model submission deadline: <strong id="gateModelText">Dec 15</strong> (Exhibition: <strong id="gateExpoText">Jan 6 – Jan 10</strong>).</li>
             </ul>
           </div>
@@ -230,35 +230,6 @@
       </div>
     </div>
 
-    <!-- Revision History Modal -->
-    <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
-      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
-        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div id="historyModalSub" class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
-              Idea Edit History
-            </div>
-            <h2 id="historyModalTitle" class="font-bold text-base sm:text-lg mt-0.5 truncate">
-              Leader Name
-            </h2>
-          </div>
-          <button type="button" onclick="closeHistoryModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <div id="historyModalBody" class="p-5 max-h-[65vh] overflow-y-auto space-y-3 text-xs sm:text-sm"></div>
-
-        <div class="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-end">
-          <button type="button" onclick="closeHistoryModal()" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-xs sm:text-sm cursor-pointer">
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Consult Mathematics Department Pop-up (Post Cutoff) -->
     <div id="consultDeptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="consultDeptTitle">
       <div class="bg-white border border-amber-500/40 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
@@ -312,7 +283,7 @@
               Ganithasiri — Science &amp; Mathematics Exhibition
             </h1>
             <p id="headerSubtitle" class="text-amber-100/90 text-xs mt-0.5">
-              Jan 6 – Jan 10 • 1st Year Mathematics (Phase 2 • 7 Groups) • Idea Edit Cutoff: <strong>Dec 2, 11:59 PM</strong> • Model: <strong>Dec 15</strong>
+              Jan 6 – Jan 10 • 1st Year Mathematics (Phase 2 • 7 Groups) • Idea Edit Cutoff: <strong>Dec 12, 11:59 PM</strong> • Model: <strong>Dec 15</strong>
             </p>
           </div>
 
@@ -360,7 +331,7 @@
 
           <!-- Countdown Bar -->
           <div class="flex flex-wrap items-center gap-2.5 bg-black/25 px-3.5 py-2 rounded-lg border border-amber-400/20 text-xs self-start lg:self-auto">
-            <span id="countdownLabel" class="text-amber-200 font-semibold">Idea Edit Cutoff (Dec 2, 11:59 PM):</span>
+            <span id="countdownLabel" class="text-amber-200 font-semibold">Idea Edit Cutoff (Dec 12, 11:59 PM):</span>
             <span id="countdownTimer" class="font-mono-num text-sm sm:text-base font-bold text-white">--d : --h : --m : --s</span>
             <span id="lockStatePill" class="px-2 py-0.5 rounded bg-amber-400 text-[#4a0e17] font-bold">Open</span>
           </div>
@@ -399,6 +370,83 @@
         <div class="bg-white rounded-xl p-3.5 border border-stone-200">
           <div class="text-[11px] font-semibold text-slate-500 uppercase">Model Submission</div>
           <div id="modelDeadlineStat" class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">Dec 15 <span class="text-xs font-normal text-slate-500">(Final)</span></div>
+        </div>
+      </section>
+
+      <!-- Faculty Approval Status Analytics Board -->
+      <section class="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-800">
+              Faculty Review &amp; Approval Analytics
+            </div>
+            <p id="approvalAnalyticsSub" class="text-[11px] text-slate-500">
+              Live approval breakdown for 1st Year Mathematics (Phase 2) • Click any status to filter teams
+            </p>
+          </div>
+          <div id="overallAllYearsSummary" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 text-slate-700 border border-stone-200 self-start sm:self-auto">
+            All Years: 0 Approved • 0 Pending • 0 Rejected
+          </div>
+        </div>
+
+        <!-- Visual Progress Bar -->
+        <div class="w-full h-2.5 rounded-full bg-stone-100 overflow-hidden flex border border-stone-200/80">
+          <div id="barApprovedSegment" style="width: 0%" class="bg-emerald-500 transition-all duration-300" title="Approved"></div>
+          <div id="barPendingReviewSegment" style="width: 0%" class="bg-amber-400 transition-all duration-300" title="Awaiting Review"></div>
+          <div id="barRejectedSegment" style="width: 0%" class="bg-rose-500 transition-all duration-300" title="Revision Needed"></div>
+        </div>
+
+        <!-- Interactive Status Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-left">
+          <button
+            type="button"
+            id="pubFilterAll"
+            onclick="setPublicStatusFilter('all')"
+            class="p-2.5 rounded-xl border-2 border-[#6b1422] bg-rose-50/40 transition cursor-pointer"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">All Teams</div>
+            <div id="statCohortTotal" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">0</div>
+          </button>
+
+          <button
+            type="button"
+            id="pubFilterApproved"
+            onclick="setPublicStatusFilter('approved')"
+            class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:border-emerald-400 transition cursor-pointer"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">✓ Approved</div>
+            <div id="statCohortApproved" class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">0</div>
+          </button>
+
+          <button
+            type="button"
+            id="pubFilterPendingReview"
+            onclick="setPublicStatusFilter('pending_review')"
+            class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 hover:border-amber-400 transition cursor-pointer"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">⏳ Awaiting Review</div>
+            <div id="statCohortPendingReview" class="text-base sm:text-lg font-bold text-amber-700 mt-0.5">0</div>
+          </button>
+
+          <button
+            type="button"
+            id="pubFilterRejected"
+            onclick="setPublicStatusFilter('rejected')"
+            class="p-2.5 rounded-xl border border-rose-200 bg-rose-50/40 hover:border-rose-400 transition cursor-pointer"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">✕ Revision Needed</div>
+            <div id="statCohortRejected" class="text-base sm:text-lg font-bold text-rose-700 mt-0.5">0</div>
+          </button>
+
+          <button
+            type="button"
+            id="pubFilterNotSubmitted"
+            onclick="setPublicStatusFilter('not_submitted')"
+            class="col-span-2 sm:col-span-1 p-2.5 rounded-xl border border-stone-200 bg-stone-50/60 hover:border-stone-400 transition cursor-pointer"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Not Submitted</div>
+            <div id="statCohortNotSubmitted" class="text-base sm:text-lg font-bold text-slate-600 mt-0.5">0</div>
+          </button>
         </div>
       </section>
 
@@ -493,8 +541,8 @@
       <header class="bg-gradient-to-r from-[#4a0e17] via-[#6b1422] to-[#4a0e17] text-white shadow-md border-b-2 border-amber-500/50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2 text-xs text-amber-200">
-              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">Faculty Review Mode</span>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-amber-200">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">Faculty Live Sync (8s)</span>
               <span>•</span>
               <span>Department of Mathematics</span>
             </div>
@@ -503,6 +551,9 @@
             </h1>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="refreshTeacherState()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+              ↻ Refresh
+            </button>
             <a href="/" onclick="navigateToPublic(event)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20">
               View Public Site ↗
             </a>
@@ -515,6 +566,9 @@
         <!-- Teacher Cohort & Filter Bar -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-3 border-t border-white/15 pt-3">
           <div class="inline-flex flex-wrap rounded-xl bg-black/30 p-1 border border-amber-400/25 self-start gap-1">
+            <button type="button" id="teacherPhaseBtn0" onclick="switchTeacherPhase(0)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100 cursor-pointer">
+              All Years (All Teams)
+            </button>
             <button type="button" id="teacherPhaseBtn2" onclick="switchTeacherPhase(2)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-[#4a0e17] cursor-pointer">
               1st Year (Phase 2)
             </button>
@@ -715,6 +769,9 @@
             </h1>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportAllYearsCSV()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+              Export All-Years CSV
+            </button>
             <a href="/" onclick="navigateToPublic(event)" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20">
               View Live Site ↗
             </a>
@@ -757,6 +814,56 @@
       </header>
 
       <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+        <!-- MASTER STATUS BOARD (ALL YEARS OVERVIEW) -->
+        <section id="adminMasterStatusBoard" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#6b1422]">
+                Master Status Board — All Years Overview
+              </div>
+              <p id="adminMasterBoardSub" class="text-xs text-slate-500 mt-0.5">
+                Live bird's-eye status across all 18 teams (1st Year, 2nd Year &amp; 3rd Year)
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="refreshAdminState()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-slate-800 border border-stone-200 cursor-pointer">
+                ↻ Refresh Board
+              </button>
+            </div>
+          </div>
+
+          <!-- Top All-Teams KPI Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Teams</div>
+              <div id="adminMasterTotalTeams" class="text-xl font-bold text-slate-900 mt-0.5">18</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/40 border border-rose-200">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#6b1422]">Ideas Submitted</div>
+              <div id="adminMasterSubmitted" class="text-xl font-bold text-[#6b1422] mt-0.5">0 / 18</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">✓ Approved</div>
+              <div id="adminMasterApproved" class="text-xl font-bold text-emerald-700 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">⏳ Awaiting Review</div>
+              <div id="adminMasterPendingReview" class="text-xl font-bold text-amber-700 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">✕ Rejected</div>
+              <div id="adminMasterRejected" class="text-xl font-bold text-rose-700 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Not Submitted</div>
+              <div id="adminMasterNotSubmitted" class="text-xl font-bold text-slate-600 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Per-Year Breakdown Cards -->
+          <div id="adminMasterCohortCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </section>
 
         <!-- TAB 1: TEAM ROSTERS & MEMBERS -->
         <section id="adminTabRosters" class="space-y-4">
@@ -910,9 +1017,15 @@
                   </select>
                 </div>
 
-                <div class="pt-3 border-t border-stone-200">
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Admin Panel PIN</label>
-                  <input id="adminNewPinInput" type="text" inputmode="numeric" placeholder="890" class="w-full px-3 py-2 text-sm font-mono-num rounded-xl border border-slate-300 bg-white" />
+                <div class="pt-3 border-t border-stone-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Admin Panel PIN</label>
+                    <input id="adminNewPinInput" type="text" inputmode="numeric" placeholder="890" class="w-full px-3 py-2 text-sm font-mono-num rounded-xl border border-slate-300 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Faculty Review PIN (/teacher)</label>
+                    <input id="adminNewTeacherPinInput" type="text" inputmode="numeric" placeholder="1234" class="w-full px-3 py-2 text-sm font-mono-num rounded-xl border border-slate-300 bg-white" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -927,23 +1040,37 @@
       <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
         <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-center justify-between">
           <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Admin Override</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Admin Full Override</div>
             <h3 id="adminIdeaModalLeader" class="font-bold text-base mt-0.5">Team Leader</h3>
           </div>
           <button type="button" onclick="closeAdminIdeaModal()" class="text-amber-200 hover:text-white p-1 cursor-pointer">✕</button>
         </div>
-        <form onsubmit="submitAdminIdeaModal(event)" class="p-5 space-y-4">
+        <form onsubmit="submitAdminIdeaModal(event)" class="p-5 space-y-3.5">
           <div>
             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Short Model Title</label>
             <input id="adminIdeaTitleInput" type="text" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Description</label>
-            <textarea id="adminIdeaDescInput" rows="4" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+            <textarea id="adminIdeaDescInput" rows="3" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Faculty Review Status</label>
+              <select id="adminIdeaStatusInput" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                <option value="pending">⏳ Pending Review</option>
+                <option value="approved">✓ Faculty Approved</option>
+                <option value="rejected">✕ Revision Needed (Rejected)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Recorded Editor Name</label>
+              <input id="adminIdeaEditorInput" type="text" value="Department Admin" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Recorded Editor Name</label>
-            <input id="adminIdeaEditorInput" type="text" value="Department Admin" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Faculty Remark / Comment</label>
+            <textarea id="adminIdeaCommentInput" rows="2" placeholder="Optional faculty comment..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-stone-200">
             <button type="button" onclick="adminDeleteCurrentIdea()" class="px-3.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
@@ -951,13 +1078,88 @@
             </button>
             <div class="flex items-center gap-2">
               <button type="button" onclick="closeAdminIdeaModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
-              <button type="submit" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white text-xs font-bold cursor-pointer">Save Idea</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white text-xs font-bold cursor-pointer">Save Override</button>
             </div>
           </div>
         </form>
       </div>
     </div>
 
+    <!-- Admin History Entry Edit Modal -->
+    <div id="adminHistoryEditModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-stone-950/80 p-3 sm:p-4 overflow-y-auto">
+      <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Admin History Editor</div>
+            <h3 id="adminHistoryEditHeader" class="font-bold text-base mt-0.5">Edit Past Version</h3>
+          </div>
+          <button type="button" onclick="closeAdminHistoryEditModal()" class="text-amber-200 hover:text-white p-1 cursor-pointer">✕</button>
+        </div>
+        <form onsubmit="submitAdminHistoryEdit(event)" class="p-5 space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Past Model Title</label>
+            <input id="adminHistTitleInput" type="text" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Past Description</label>
+            <textarea id="adminHistDescInput" rows="3" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Past Review Decision</label>
+              <select id="adminHistStatusInput" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                <option value="pending">⏳ Pending Review</option>
+                <option value="approved">✓ Approved</option>
+                <option value="rejected">✕ Rejected</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Submitted By</label>
+              <input id="adminHistUpdatedByInput" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Past Faculty Remark</label>
+            <textarea id="adminHistCommentInput" rows="2" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-200">
+            <button type="button" onclick="closeAdminHistoryEditModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white text-xs font-bold cursor-pointer">Update History Entry</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Shared Revision & Approval History Modal (Accessible from Public, Teacher & Admin) -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="bg-white border border-amber-500/40 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white px-5 py-4 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div id="historyModalSub" class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+            Idea &amp; Review History
+          </div>
+          <h2 id="historyModalTitle" class="font-bold text-base sm:text-lg mt-0.5 truncate">
+            Leader Name
+          </h2>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" aria-label="Close" class="text-amber-200 hover:text-white p-1.5 rounded-lg cursor-pointer shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="historyModalBody" class="p-5 max-h-[65vh] overflow-y-auto space-y-3 text-xs sm:text-sm"></div>
+
+      <div class="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-2">
+        <div id="historyAdminClearWrap"></div>
+        <button type="button" onclick="closeHistoryModal()" class="px-4 py-2 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white font-semibold text-xs sm:text-sm cursor-pointer ml-auto">
+          Close
+        </button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
@@ -1072,9 +1274,11 @@
     let lastServerSnapshotByPhase = { 1: "", 2: "", 3: "" };
 
     let activePhase = 2;
+    let publicStatusFilter = "all";
     let hasChosenYear = false;
     let isSaving = false;
     let editingLeader = null;
+    let highlightedTeamLeader = null;
 
     // Admin state
     let adminPinSession = sessionStorage.getItem("ganithasiri_admin_pin") || "";
@@ -1082,13 +1286,16 @@
     let adminActivePhase = 2;
     let adminDraftRosters = { 1: {}, 2: {}, 3: {} };
     let adminDraftConfig = { 1: null, 2: null, 3: null };
+    let adminHasUnsavedRosters = false;
     let adminEditingIdeaLeader = null;
+    let adminHistoryContext = null;
+    let historyModalContext = null;
 
     // Teacher state
     let teacherPinSession = sessionStorage.getItem("ganithasiri_teacher_pin") || "";
-    let teacherActivePhase = 2;
+    let teacherActivePhase = 2; // 0 = All Years, 1 = 2nd Year, 2 = 1st Year, 3 = 3rd Year
     let teacherFilterStatus = "all";
-    let teacherReviewingLeader = null;
+    let teacherReviewingTarget = null; // { phase, leader }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1132,6 +1339,24 @@
       });
     }
 
+    // ================= KEYBOARD ESCAPE CLOSE =================
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("adminHistoryEditModal").classList.contains("hidden")) {
+        closeAdminHistoryEditModal();
+      } else if (!document.getElementById("adminIdeaModal").classList.contains("hidden")) {
+        closeAdminIdeaModal();
+      } else if (!document.getElementById("teacherDecisionModal").classList.contains("hidden")) {
+        closeTeacherDecisionModal();
+      } else if (!document.getElementById("historyModal").classList.contains("hidden")) {
+        closeHistoryModal();
+      } else if (!document.getElementById("ideaEditModal").classList.contains("hidden")) {
+        closeIdeaEditModal();
+      } else if (!document.getElementById("consultDeptModal").classList.contains("hidden")) {
+        closeConsultDeptModal();
+      }
+    });
+
     // ================= ROUTING (/, /admin, /teacher) =================
     function isAdminRoute() {
       return window.location.pathname.replace(/\/+$/, "") === "/admin";
@@ -1161,6 +1386,49 @@
 
     window.addEventListener("popstate", initRouteView);
 
+    function applyDeepLinkParams() {
+      const params = new URLSearchParams(window.location.search);
+      const yearParam = params.get("year");
+      const teamParam = (params.get("team") || "").trim().toUpperCase();
+
+      const yearToPhase = { "1": 2, "2": 1, "3": 3 };
+      if (yearParam && yearToPhase[yearParam]) {
+        activePhase = yearToPhase[yearParam];
+        hasChosenYear = true;
+      }
+      if (teamParam) {
+        highlightedTeamLeader = teamParam;
+        if (!yearParam) {
+          for (const pid of ALL_PHASE_IDS) {
+            if (phaseConfigs[pid].leaders.includes(teamParam)) {
+              activePhase = pid;
+              hasChosenYear = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    function scrollToHighlightedTeam() {
+      if (!highlightedTeamLeader) return;
+      const cards = document.querySelectorAll("[data-team-leader]");
+      for (const card of cards) {
+        if (card.getAttribute("data-team-leader") === highlightedTeamLeader) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          break;
+        }
+      }
+    }
+
+    function copyTeamDirectLink(leader, phaseId) {
+      const phaseToYear = { 2: "1", 1: "2", 3: "3" };
+      const url = `${window.location.origin}/?year=${phaseToYear[phaseId]}&team=${encodeURIComponent(leader)}`;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast(`Copied direct link for ${leader}`);
+      }).catch(() => showToast("Could not copy link"));
+    }
+
     function initRouteView() {
       const publicView = document.getElementById("publicAppView");
       const adminView = document.getElementById("adminAppView");
@@ -1182,15 +1450,17 @@
         teacherView.classList.add("flex");
         initTeacherScreen();
       } else {
+        applyDeepLinkParams();
         publicView.classList.remove("hidden");
         publicView.classList.add("flex");
         if (!hasChosenYear) {
           openYearGateModal();
         }
         render();
-        syncFromServer(true, 2);
-        syncFromServer(false, 1);
-        syncFromServer(false, 3);
+        syncFromServer(true, activePhase).then(() => scrollToHighlightedTeam());
+        for (const pid of ALL_PHASE_IDS) {
+          if (pid !== activePhase) syncFromServer(false, pid);
+        }
       }
     }
 
@@ -1322,8 +1592,10 @@
 
     function selectYearAndEnter(phaseId) {
       hasChosenYear = true;
+      highlightedTeamLeader = null;
       closeYearGateModal();
       activePhase = phaseId;
+      publicStatusFilter = "all";
       document.getElementById("teamSearchInput").value = "";
       render();
       updateCountdown();
@@ -1332,11 +1604,18 @@
 
     function switchPhase(phaseId) {
       if (activePhase === phaseId) return;
+      highlightedTeamLeader = null;
       activePhase = phaseId;
+      publicStatusFilter = "all";
       document.getElementById("teamSearchInput").value = "";
       render();
       updateCountdown();
       syncFromServer(true, phaseId);
+    }
+
+    function setPublicStatusFilter(filter) {
+      publicStatusFilter = filter;
+      render();
     }
 
     function toggleMembers(leader) {
@@ -1393,44 +1672,126 @@
       modal.classList.remove("flex");
     }
 
-    function openHistoryModal(leader) {
-      const cfg = phaseConfigs[activePhase];
-      const meta = PHASE_META[activePhase];
+    // Shared History Modal (Works for Public, Teacher & Admin)
+    function openHistoryModal(leader, phaseOverride = activePhase, adminMode = false) {
+      historyModalContext = { leader, phase: phaseOverride, adminMode };
+      const cfg = phaseConfigs[phaseOverride];
+      const meta = PHASE_META[phaseOverride];
       const groupIndex = cfg.leaders.indexOf(leader);
-      const entry = (ideasByPhase[activePhase] || {})[leader];
+      const entry = (ideasByPhase[phaseOverride] || {})[leader];
       const bodyEl = document.getElementById("historyModalBody");
+      const clearWrap = document.getElementById("historyAdminClearWrap");
 
       document.getElementById("historyModalSub").textContent =
-        `Group ${groupIndex + 1} • ${meta.yearLabel} (${meta.phaseLabel}) • Edit History`;
+        `Group ${groupIndex + 1} • ${meta.yearLabel} (${meta.phaseLabel}) • Idea & Review History`;
       document.getElementById("historyModalTitle").textContent = leader;
+
+      const rawHistory = Array.isArray(entry?.history) ? entry.history : [];
+      if (adminMode && rawHistory.length > 0) {
+        clearWrap.innerHTML = `
+          <button type="button" onclick="adminClearAllHistory()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+            Clear Past History (${rawHistory.length})
+          </button>
+        `;
+      } else {
+        clearWrap.innerHTML = "";
+      }
 
       if (!entry || !entry.title) {
         bodyEl.innerHTML = `<p class="text-slate-500 text-center py-4">No idea versions recorded yet.</p>`;
       } else {
+        const reversedPast = rawHistory
+          .map((h, originalIndex) => ({
+            ...h,
+            originalIndex,
+            reviewStatus: h.reviewStatus || "pending",
+            teacherComment: h.teacherComment || "",
+            reviewedBy: h.reviewedBy || "",
+            reviewedAt: h.reviewedAt || "",
+            isCurrent: false
+          }))
+          .reverse();
+
         const versions = [
           {
             title: entry.title,
             description: entry.description,
             updatedBy: entry.updatedBy,
             updatedAt: entry.updatedAt,
+            reviewStatus: entry.reviewStatus || "pending",
+            teacherComment: entry.teacherComment || "",
+            reviewedBy: entry.reviewedBy || "",
+            reviewedAt: entry.reviewedAt || "",
             isCurrent: true
           },
-          ...((entry.history || []).slice().reverse().map((h) => ({ ...h, isCurrent: false })))
+          ...reversedPast
         ];
 
         bodyEl.innerHTML = versions.map((v, idx) => {
           const versionNum = versions.length - idx;
           const editorText = v.updatedBy ? `by ${escapeHtml(v.updatedBy)}` : "by Anonymous";
+          const st = v.reviewStatus || "pending";
+
+          const reviewBadgeHtml = st === "approved"
+            ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-600 text-white">✓ Approved</span>`
+            : st === "rejected"
+              ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-600 text-white">✕ Rejected</span>`
+              : `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">⏳ Pending Review</span>`;
+
+          const adminControlsHtml = adminMode
+            ? v.isCurrent
+              ? `<div class="mt-2 pt-2 border-t border-amber-200/80 flex justify-end">
+                  <button type="button" onclick="closeHistoryModal(); openAdminIdeaModal('${leader.replace(/'/g, "\\'")}');" class="text-[11px] font-bold text-[#6b1422] hover:underline cursor-pointer">
+                    Edit Current Version in Admin Override →
+                  </button>
+                </div>`
+              : `<div class="mt-2 pt-2 border-t border-stone-200 flex items-center justify-end gap-2">
+                  <button type="button" onclick="openAdminHistoryEditModal(${v.originalIndex})" class="px-2.5 py-1 rounded bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 text-[11px] font-semibold cursor-pointer">
+                    Edit v${versionNum}
+                  </button>
+                  <button type="button" onclick="adminDeleteHistoryEntry(${v.originalIndex})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold cursor-pointer">
+                    Delete v${versionNum}
+                  </button>
+                </div>`
+            : "";
+
+          const reviewDetailsHtml = (st !== "pending" || v.teacherComment)
+            ? `
+              <div class="mt-2 p-2.5 rounded-lg text-xs border ${
+                st === "approved"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                  : st === "rejected"
+                    ? "bg-rose-50 border-rose-200 text-rose-950"
+                    : "bg-sky-50 border-sky-200 text-sky-950"
+              }">
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold uppercase tracking-wider opacity-85">
+                  <span>Faculty Review ${v.reviewedBy ? `• ${escapeHtml(v.reviewedBy)}` : ""}</span>
+                  ${v.reviewedAt ? `<span class="font-normal normal-case">${escapeHtml(formatTimestamp(v.reviewedAt))}</span>` : ""}
+                </div>
+                ${
+                  v.teacherComment
+                    ? `<div class="mt-1 leading-relaxed">${escapeHtml(v.teacherComment)}</div>`
+                    : `<div class="mt-0.5 italic opacity-75">No additional remarks provided.</div>`
+                }
+              </div>
+            `
+            : "";
+
           return `
             <div class="p-3.5 rounded-xl border ${v.isCurrent ? "border-amber-400 bg-amber-50/50" : "border-stone-200 bg-stone-50"} space-y-1.5">
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span class="font-bold uppercase tracking-wider ${v.isCurrent ? "text-[#6b1422]" : "text-slate-500"}">
-                  ${v.isCurrent ? `Current Version (v${versionNum})` : `Previous Version (v${versionNum})`}
-                </span>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold uppercase tracking-wider ${v.isCurrent ? "text-[#6b1422]" : "text-slate-500"}">
+                    ${v.isCurrent ? `Current (v${versionNum})` : `Version ${versionNum}`}
+                  </span>
+                  ${reviewBadgeHtml}
+                </div>
                 <span class="text-slate-500">${escapeHtml(formatTimestamp(v.updatedAt))} • ${editorText}</span>
               </div>
               <div class="font-bold text-slate-900 text-sm">${escapeHtml(v.title)}</div>
               <p class="text-slate-700 text-xs leading-relaxed whitespace-pre-line">${escapeHtml(v.description)}</p>
+              ${reviewDetailsHtml}
+              ${adminControlsHtml}
             </div>
           `;
         }).join("");
@@ -1442,6 +1803,7 @@
     }
 
     function closeHistoryModal() {
+      historyModalContext = null;
       const modal = document.getElementById("historyModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
@@ -1577,11 +1939,9 @@
       const tab3 = document.getElementById("tabPhase3");
       const activeClasses = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-[#4a0e17] shadow-sm";
       const inactiveClasses = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-amber-100 hover:text-white";
-
       tab2.className = activePhase === 2 ? activeClasses : inactiveClasses;
       tab1.className = activePhase === 1 ? activeClasses : inactiveClasses;
       tab3.className = activePhase === 3 ? activeClasses : inactiveClasses;
-
       tab2.textContent = `1st Year (Phase 2 • ${phaseConfigs[2].leaders.length} Teams)`;
       tab1.textContent = `2nd Year (Phase 1 • ${phaseConfigs[1].leaders.length} Teams)`;
       tab3.textContent = `3rd Year (Phase 3 • ${phaseConfigs[3].leaders.length} Teams)`;
@@ -1615,13 +1975,78 @@
         customBanner.className = "hidden";
       }
 
-      // Metrics
+      // Metrics & Approval Analytics Board
       const ideas = ideasByPhase[activePhase] || {};
       const totalGroups = cfg.leaders.length;
       let submitted = 0;
-      cfg.leaders.forEach((l) => { if (ideas[l]?.title) submitted += 1; });
+      let cohortApproved = 0;
+      let cohortPendingReview = 0;
+      let cohortRejected = 0;
+
+      cfg.leaders.forEach((l) => {
+        const entry = ideas[l];
+        if (entry && entry.title) {
+          submitted += 1;
+          const st = entry.reviewStatus || "pending";
+          if (st === "approved") cohortApproved += 1;
+          else if (st === "rejected") cohortRejected += 1;
+          else cohortPendingReview += 1;
+        }
+      });
+
+      const cohortNotSubmitted = Math.max(0, totalGroups - submitted);
       document.getElementById("ideasSubmittedStat").textContent = `${submitted} / ${totalGroups}`;
-      document.getElementById("ideasPendingStat").textContent = Math.max(0, totalGroups - submitted);
+      document.getElementById("ideasPendingStat").textContent = cohortNotSubmitted;
+
+      // Update Analytics Board counts & progress bar
+      document.getElementById("approvalAnalyticsSub").textContent =
+        `Live approval breakdown for ${meta.fullLabel} • Click any status card to filter teams`;
+      document.getElementById("statCohortTotal").textContent = totalGroups;
+      document.getElementById("statCohortApproved").textContent = cohortApproved;
+      document.getElementById("statCohortPendingReview").textContent = cohortPendingReview;
+      document.getElementById("statCohortRejected").textContent = cohortRejected;
+      document.getElementById("statCohortNotSubmitted").textContent = cohortNotSubmitted;
+
+      const pct = (n) => (totalGroups > 0 ? ((n / totalGroups) * 100).toFixed(1) : 0);
+      document.getElementById("barApprovedSegment").style.width = `${pct(cohortApproved)}%`;
+      document.getElementById("barPendingReviewSegment").style.width = `${pct(cohortPendingReview)}%`;
+      document.getElementById("barRejectedSegment").style.width = `${pct(cohortRejected)}%`;
+
+      // Cross-cohort all-years totals
+      let allApproved = 0;
+      let allPendingReview = 0;
+      let allRejected = 0;
+      ALL_PHASE_IDS.forEach((pid) => {
+        const pCfg = phaseConfigs[pid];
+        const pIdeas = ideasByPhase[pid] || {};
+        pCfg.leaders.forEach((l) => {
+          const entry = pIdeas[l];
+          if (entry && entry.title) {
+            const st = entry.reviewStatus || "pending";
+            if (st === "approved") allApproved += 1;
+            else if (st === "rejected") allRejected += 1;
+            else allPendingReview += 1;
+          }
+        });
+      });
+      document.getElementById("overallAllYearsSummary").textContent =
+        `All 3 Years: ${allApproved} Approved • ${allPendingReview} Awaiting Review • ${allRejected} Rejected`;
+
+      // Highlight active filter card
+      const filterCardStyles = {
+        all: ["pubFilterAll", "border-2 border-[#6b1422] bg-rose-50/40", "border border-stone-200 bg-white hover:border-stone-400"],
+        approved: ["pubFilterApproved", "border-2 border-emerald-600 bg-emerald-50/80", "border border-emerald-200 bg-emerald-50/40 hover:border-emerald-400"],
+        pending_review: ["pubFilterPendingReview", "border-2 border-amber-500 bg-amber-50/80", "border border-amber-200 bg-amber-50/40 hover:border-amber-400"],
+        rejected: ["pubFilterRejected", "border-2 border-rose-600 bg-rose-50/80", "border border-rose-200 bg-rose-50/40 hover:border-rose-400"],
+        not_submitted: ["pubFilterNotSubmitted", "border-2 border-slate-600 bg-stone-100", "border border-stone-200 bg-stone-50/60 hover:border-stone-400"]
+      };
+      Object.entries(filterCardStyles).forEach(([key, [elId, activeCls, inactiveCls]]) => {
+        const el = document.getElementById(elId);
+        if (el) {
+          const extraColSpan = key === "not_submitted" ? "col-span-2 sm:col-span-1 " : "";
+          el.className = `${extraColSpan}p-2.5 rounded-xl transition cursor-pointer ${publicStatusFilter === key ? activeCls : inactiveCls}`;
+        }
+      });
 
       // Cutoff Banner
       const closed = isIdeaEditingClosed();
@@ -1661,9 +2086,17 @@
       const query = (document.getElementById("teamSearchInput").value || "").trim().toLowerCase();
 
       const filteredLeaders = cfg.leaders.filter((leader) => {
-        if (!query) return true;
         const members = (currentRosters[leader] || []).filter(Boolean);
         const idea = currentIdeas[leader];
+        const hasIdea = Boolean(idea && idea.title);
+        const st = idea?.reviewStatus || "pending";
+
+        if (publicStatusFilter === "approved" && (!hasIdea || st !== "approved")) return false;
+        if (publicStatusFilter === "pending_review" && (!hasIdea || st !== "pending")) return false;
+        if (publicStatusFilter === "rejected" && (!hasIdea || st !== "rejected")) return false;
+        if (publicStatusFilter === "not_submitted" && hasIdea) return false;
+
+        if (!query) return true;
         const haystack = [leader, ...members, idea?.title || "", idea?.description || ""].join(" ").toLowerCase();
         return haystack.includes(query);
       });
@@ -1671,7 +2104,7 @@
       if (filteredLeaders.length === 0) {
         gridEl.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-8 text-center text-sm text-slate-500">
-            No groups match "<strong>${escapeHtml(query)}</strong>".
+            No teams match the current filter${query ? ` or "<strong>${escapeHtml(query)}</strong>"` : ""}.
           </div>
         `;
         return;
@@ -1688,6 +2121,7 @@
         const historyCount = (idea?.history || []).length;
         const totalVersions = hasIdea ? historyCount + 1 : 0;
         const isExpanded = Boolean(expandedMap[leader]);
+        const isHighlighted = highlightedTeamLeader === leader;
         const escapedLeader = leader.replace(/'/g, "\\'");
 
         let statusBadgeHtml = "";
@@ -1731,10 +2165,10 @@
                 ${statusBadgeHtml}
                 ${
                   totalVersions > 1
-                    ? `<button type="button" onclick="openHistoryModal('${escapedLeader}')" class="text-[11px] font-semibold text-[#6b1422] hover:underline cursor-pointer">
+                    ? `<button type="button" onclick="openHistoryModal('${escapedLeader}', ${activePhase})" class="text-[11px] font-semibold text-[#6b1422] hover:underline cursor-pointer">
                         History (${totalVersions})
                       </button>`
-                    : `<button type="button" onclick="openHistoryModal('${escapedLeader}')" class="text-[11px] text-slate-500 hover:underline cursor-pointer">
+                    : `<button type="button" onclick="openHistoryModal('${escapedLeader}', ${activePhase})" class="text-[11px] text-slate-500 hover:underline cursor-pointer">
                         v1
                       </button>`
                 }
@@ -1774,7 +2208,7 @@
           : "";
 
         return `
-          <article class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden flex flex-col">
+          <article data-team-leader="${escapeHtml(leader)}" class="bg-white rounded-2xl ${isHighlighted ? "border-2 border-amber-500 ring-2 ring-amber-400/50 shadow-md" : "border border-stone-200 shadow-2xs"} overflow-hidden flex flex-col">
             <div class="px-4 py-3.5 bg-gradient-to-r from-[#4a0e17] to-[#6b1422] text-white flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-[10px] uppercase tracking-wider text-amber-200 font-semibold">
@@ -1784,13 +2218,23 @@
                   ${escapeHtml(leader)}
                 </h3>
               </div>
-              <button
-                type="button"
-                onclick="toggleMembers('${escapedLeader}')"
-                class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-amber-100 border border-white/20 cursor-pointer transition"
-              >
-                ${isExpanded ? "Hide Members" : `View Members (${1 + members.length})`}
-              </button>
+              <div class="shrink-0 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="copyTeamDirectLink('${escapedLeader}', ${activePhase})"
+                  title="Copy direct team link"
+                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/25 text-amber-100 border border-white/20 cursor-pointer transition"
+                >
+                  Link
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleMembers('${escapedLeader}')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-amber-100 border border-white/20 cursor-pointer transition"
+                >
+                  ${isExpanded ? "Hide" : `Members (${1 + members.length})`}
+                </button>
+              </div>
             </div>
 
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
@@ -1920,6 +2364,50 @@
       showToast("CSV downloaded");
     }
 
+    function exportAllYearsCSV() {
+      const headers = ["Cohort", "Group", "Team Leader", "Team Members", "Model Title", "Model Description", "Faculty Status", "Faculty Remarks", "Reviewed By", "Updated By", "Last Updated"]
+        .map((h) => `"${h}"`).join(",");
+
+      const rows = [];
+      for (const pid of ORDERED_PHASE_IDS) {
+        const cfg = phaseConfigs[pid];
+        const meta = PHASE_META[pid];
+        const rosters = rostersByPhase[pid] || {};
+        const ideas = ideasByPhase[pid] || {};
+
+        cfg.leaders.forEach((leader, idx) => {
+          const members = (rosters[leader] || []).filter(Boolean).join("; ");
+          const idea = ideas[leader] || {};
+          const statusLabel = idea.title
+            ? (idea.reviewStatus === "approved" ? "Approved" : idea.reviewStatus === "rejected" ? "Rejected" : "Pending Review")
+            : "Not Submitted";
+          const cols = [
+            meta.fullLabel,
+            `Group ${idx + 1}`,
+            leader,
+            members,
+            idea.title || "",
+            (idea.description || "").replace(/\r?\n/g, " "),
+            statusLabel,
+            (idea.teacherComment || "").replace(/\r?\n/g, " "),
+            idea.reviewedBy || "",
+            idea.updatedBy || "",
+            idea.updatedAt ? formatTimestamp(idea.updatedAt) : ""
+          ];
+          rows.push(cols.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(","));
+        });
+      }
+
+      const blob = new Blob([[headers, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ganithasiri-all-years-master-export.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("All-Years Master CSV downloaded");
+    }
+
     // ================= TEACHER REVIEW PORTAL LOGIC (/teacher) =================
     async function initTeacherScreen() {
       if (teacherPinSession) {
@@ -1935,6 +2423,15 @@
       document.getElementById("teacherWorkspace").classList.add("hidden");
       document.getElementById("teacherWorkspace").classList.remove("flex");
       setTimeout(() => document.getElementById("teacherPinInput").focus(), 40);
+    }
+
+    async function refreshTeacherState(silent = false) {
+      if (!teacherPinSession || !isTeacherRoute()) return;
+      const ok = await fetchTeacherFullState(teacherPinSession);
+      if (ok) {
+        renderTeacherWorkspace();
+        if (!silent) showToast("Synced latest submissions");
+      }
     }
 
     async function submitTeacherPin(e) {
@@ -2016,6 +2513,7 @@
       const pActive = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-[#4a0e17] cursor-pointer";
       const pInactive = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100 cursor-pointer";
 
+      document.getElementById("teacherPhaseBtn0").className = teacherActivePhase === 0 ? pActive : pInactive;
       document.getElementById("teacherPhaseBtn2").className = teacherActivePhase === 2 ? pActive : pInactive;
       document.getElementById("teacherPhaseBtn1").className = teacherActivePhase === 1 ? pActive : pInactive;
       document.getElementById("teacherPhaseBtn3").className = teacherActivePhase === 3 ? pActive : pInactive;
@@ -2027,16 +2525,29 @@
       document.getElementById("teacherFilterApproved").className = teacherFilterStatus === "approved" ? fActive : fInactive;
       document.getElementById("teacherFilterRejected").className = teacherFilterStatus === "rejected" ? fActive : fInactive;
 
-      const cfg = phaseConfigs[teacherActivePhase];
-      const ideas = ideasByPhase[teacherActivePhase] || {};
-      const rosters = rostersByPhase[teacherActivePhase] || {};
+      const phasesToInspect = teacherActivePhase === 0 ? ORDERED_PHASE_IDS : [teacherActivePhase];
+      const combinedItems = [];
+
+      phasesToInspect.forEach((pid) => {
+        const cfg = phaseConfigs[pid];
+        const ideas = ideasByPhase[pid] || {};
+        const rosters = rostersByPhase[pid] || {};
+        cfg.leaders.forEach((leader, gIdx) => {
+          combinedItems.push({
+            phase: pid,
+            groupNum: gIdx + 1,
+            leader,
+            idea: ideas[leader],
+            members: (rosters[leader] || []).filter(Boolean)
+          });
+        });
+      });
 
       let approvedCount = 0;
       let rejectedCount = 0;
       let pendingCount = 0;
 
-      cfg.leaders.forEach((leader) => {
-        const idea = ideas[leader];
+      combinedItems.forEach(({ idea }) => {
         if (!idea || !idea.title) return;
         const st = idea.reviewStatus || "pending";
         if (st === "approved") approvedCount++;
@@ -2044,15 +2555,14 @@
         else pendingCount++;
       });
 
-      document.getElementById("teacherTotalStat").textContent = cfg.leaders.length;
+      document.getElementById("teacherTotalStat").textContent = combinedItems.length;
       document.getElementById("teacherApprovedStat").textContent = approvedCount;
       document.getElementById("teacherPendingStat").textContent = pendingCount;
       document.getElementById("teacherRejectedStat").textContent = rejectedCount;
 
       const grid = document.getElementById("teacherReviewGrid");
-      const filtered = cfg.leaders.filter((leader) => {
+      const filtered = combinedItems.filter(({ idea }) => {
         if (teacherFilterStatus === "all") return true;
-        const idea = ideas[leader];
         if (!idea || !idea.title) return teacherFilterStatus === "pending";
         const st = idea.reviewStatus || "pending";
         return st === teacherFilterStatus;
@@ -2067,13 +2577,13 @@
         return;
       }
 
-      grid.innerHTML = filtered.map((leader) => {
-        const gIdx = cfg.leaders.indexOf(leader);
-        const idea = ideas[leader];
+      grid.innerHTML = filtered.map(({ phase, groupNum, leader, idea, members }) => {
         const hasIdea = Boolean(idea && idea.title);
-        const members = (rosters[leader] || []).filter(Boolean);
         const status = idea?.reviewStatus || "pending";
+        const historyCount = (idea?.history || []).length;
+        const totalVersions = hasIdea ? historyCount + 1 : 0;
         const escapedLeader = leader.replace(/'/g, "\\'");
+        const cohortBadge = teacherActivePhase === 0 ? `${PHASE_META[phase].yearLabel} • ` : "";
 
         const badge = !hasIdea
           ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-stone-100 text-slate-500">Not Submitted</span>`
@@ -2089,13 +2599,26 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="text-[11px] font-bold uppercase tracking-wider text-[#6b1422]">
-                    Group ${gIdx + 1} • ${escapeHtml(leader)}
+                    ${escapeHtml(cohortBadge)}Group ${groupNum} • ${escapeHtml(leader)}
                   </div>
                   <div class="text-[11px] text-slate-500 mt-0.5">
                     Members: ${escapeHtml([leader, ...members].join(", "))}
                   </div>
                 </div>
-                <div class="shrink-0">${badge}</div>
+                <div class="shrink-0 flex items-center gap-2">
+                  ${
+                    hasIdea
+                      ? `<button
+                          type="button"
+                          onclick="openHistoryModal('${escapedLeader}', ${phase})"
+                          class="text-[11px] font-semibold px-2 py-0.5 rounded bg-stone-100 hover:bg-amber-100 text-[#6b1422] border border-stone-200 cursor-pointer"
+                        >
+                          History (${totalVersions})
+                        </button>`
+                      : ""
+                  }
+                  ${badge}
+                </div>
               </div>
 
               ${
@@ -2127,21 +2650,21 @@
                 ? `<div class="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
-                      onclick="quickTeacherDecision('${escapedLeader}', 'approved')"
+                      onclick="quickTeacherDecision(${phase}, '${escapedLeader}', 'approved')"
                       class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
                     >
                       ✓ Approve
                     </button>
                     <button
                       type="button"
-                      onclick="openTeacherDecisionModal('${escapedLeader}', 'rejected')"
+                      onclick="openTeacherDecisionModal(${phase}, '${escapedLeader}', 'rejected')"
                       class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
                     >
                       ✕ Reject
                     </button>
                     <button
                       type="button"
-                      onclick="openTeacherDecisionModal('${escapedLeader}')"
+                      onclick="openTeacherDecisionModal(${phase}, '${escapedLeader}')"
                       class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
                     >
                       Add / Edit Remark
@@ -2154,14 +2677,14 @@
       }).join("");
     }
 
-    function openTeacherDecisionModal(leader, preselectStatus) {
-      const cfg = phaseConfigs[teacherActivePhase];
-      const meta = PHASE_META[teacherActivePhase];
+    function openTeacherDecisionModal(phaseId, leader, preselectStatus) {
+      const cfg = phaseConfigs[phaseId];
+      const meta = PHASE_META[phaseId];
       const gIdx = cfg.leaders.indexOf(leader);
-      const idea = (ideasByPhase[teacherActivePhase] || {})[leader];
+      const idea = (ideasByPhase[phaseId] || {})[leader];
       if (!idea || !idea.title) return;
 
-      teacherReviewingLeader = leader;
+      teacherReviewingTarget = { phase: phaseId, leader };
       document.getElementById("teacherModalSub").textContent =
         `Group ${gIdx + 1} • ${meta.yearLabel} (${meta.phaseLabel})`;
       document.getElementById("teacherModalLeader").textContent = leader;
@@ -2179,20 +2702,20 @@
     }
 
     function closeTeacherDecisionModal() {
-      teacherReviewingLeader = null;
+      teacherReviewingTarget = null;
       const modal = document.getElementById("teacherDecisionModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
-    async function quickTeacherDecision(leader, status) {
-      const idea = (ideasByPhase[teacherActivePhase] || {})[leader];
-      await saveTeacherReview(leader, status, idea?.teacherComment || "");
+    async function quickTeacherDecision(phaseId, leader, status) {
+      const idea = (ideasByPhase[phaseId] || {})[leader];
+      await saveTeacherReview(phaseId, leader, status, idea?.teacherComment || "");
     }
 
     async function submitTeacherDecision(e) {
       e.preventDefault();
-      if (!teacherReviewingLeader) return;
+      if (!teacherReviewingTarget) return;
 
       const selectedRadio = document.querySelector('input[name="teacherStatusRadio"]:checked');
       const status = selectedRadio ? selectedRadio.value : "pending";
@@ -2202,7 +2725,7 @@
       btn.disabled = true;
       btn.textContent = "Saving...";
 
-      const ok = await saveTeacherReview(teacherReviewingLeader, status, comment);
+      const ok = await saveTeacherReview(teacherReviewingTarget.phase, teacherReviewingTarget.leader, status, comment);
       btn.disabled = false;
       btn.textContent = "Save Decision";
 
@@ -2211,16 +2734,16 @@
       }
     }
 
-    async function saveTeacherReview(leader, status, comment) {
+    async function saveTeacherReview(phaseId, leader, status, comment) {
       const reviewerName = (document.getElementById("teacherReviewerGlobalInput")?.value || "").trim();
       try {
-        const res = await fetch(`/api/teams?phase=${teacherActivePhase}`, {
+        const res = await fetch(`/api/teams?phase=${phaseId}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "teacher_review_idea",
             pin: teacherPinSession,
-            phase: teacherActivePhase,
+            phase: phaseId,
             leader,
             status,
             comment,
@@ -2232,7 +2755,7 @@
           showToast(data.error || "Failed to save faculty review");
           return false;
         }
-        ideasByPhase[teacherActivePhase] = data.ideas;
+        ideasByPhase[phaseId] = data.ideas;
         renderTeacherWorkspace();
         showToast(
           status === "approved"
@@ -2263,6 +2786,16 @@
       document.getElementById("adminWorkspace").classList.add("hidden");
       document.getElementById("adminWorkspace").classList.remove("flex");
       setTimeout(() => document.getElementById("adminPinInput").focus(), 40);
+    }
+
+    async function refreshAdminState() {
+      if (!adminPinSession) return;
+      const ok = await fetchAdminFullState(adminPinSession);
+      if (ok) {
+        adminHasUnsavedRosters = false;
+        renderAdminWorkspace();
+        showToast("Master status board refreshed");
+      }
     }
 
     async function submitAdminPin(e) {
@@ -2334,16 +2867,122 @@
     }
 
     function switchAdminTab(tab) {
+      if (adminHasUnsavedRosters && adminActiveTab === "rosters" && tab !== "rosters") {
+        if (!confirm("You have unsaved roster changes. Leave without saving?")) return;
+        adminHasUnsavedRosters = false;
+        adminDraftRosters[adminActivePhase] = JSON.parse(JSON.stringify(rostersByPhase[adminActivePhase]));
+      }
       adminActiveTab = tab;
       renderAdminWorkspace();
     }
 
     function switchAdminPhase(phaseId) {
+      if (adminHasUnsavedRosters && adminActiveTab === "rosters" && adminActivePhase !== phaseId) {
+        if (!confirm("You have unsaved roster changes in the current year. Switch anyway?")) return;
+        adminHasUnsavedRosters = false;
+        adminDraftRosters[adminActivePhase] = JSON.parse(JSON.stringify(rostersByPhase[adminActivePhase]));
+      }
       adminActivePhase = phaseId;
       renderAdminWorkspace();
     }
 
+    function jumpToAdminCohort(phaseId, tab = "ideas") {
+      adminActivePhase = phaseId;
+      adminActiveTab = tab;
+      renderAdminWorkspace();
+      document.getElementById("adminPhaseSelectorWrap")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderAdminMasterBoard() {
+      let totalTeams = 0;
+      let totalSubmitted = 0;
+      let totalApproved = 0;
+      let totalPendingReview = 0;
+      let totalRejected = 0;
+
+      const cohortCardsHtml = ORDERED_PHASE_IDS.map((pid) => {
+        const cfg = phaseConfigs[pid];
+        const meta = PHASE_META[pid];
+        const ideas = ideasByPhase[pid] || {};
+        const count = cfg.leaders.length;
+
+        let sub = 0;
+        let app = 0;
+        let pen = 0;
+        let rej = 0;
+
+        cfg.leaders.forEach((l) => {
+          const entry = ideas[l];
+          if (entry && entry.title) {
+            sub++;
+            const st = entry.reviewStatus || "pending";
+            if (st === "approved") app++;
+            else if (st === "rejected") rej++;
+            else pen++;
+          }
+        });
+
+        totalTeams += count;
+        totalSubmitted += sub;
+        totalApproved += app;
+        totalPendingReview += pen;
+        totalRejected += rej;
+
+        const notSub = Math.max(0, count - sub);
+        const isSelectedCohort = adminActivePhase === pid && adminActiveTab !== "global";
+
+        return `
+          <div class="p-3.5 rounded-xl border ${isSelectedCohort ? "border-[#6b1422] bg-rose-50/25" : "border-stone-200 bg-stone-50/60"} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-900">${escapeHtml(meta.yearLabel)} (${escapeHtml(meta.phaseLabel)})</div>
+                <div class="text-[11px] text-slate-500">${count} Teams • ${sub}/${count} Ideas Submitted</div>
+              </div>
+              <button
+                type="button"
+                onclick="jumpToAdminCohort(${pid}, 'ideas')"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-stone-300 text-[11px] font-bold text-[#6b1422] cursor-pointer"
+              >
+                Manage →
+              </button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded-lg bg-emerald-100/70 text-emerald-900 font-bold">
+                <div>✓ ${app}</div>
+                <div class="text-[9px] font-semibold uppercase">Appr</div>
+              </div>
+              <div class="p-1.5 rounded-lg bg-amber-100/70 text-amber-900 font-bold">
+                <div>⏳ ${pen}</div>
+                <div class="text-[9px] font-semibold uppercase">Wait</div>
+              </div>
+              <div class="p-1.5 rounded-lg bg-rose-100/70 text-rose-900 font-bold">
+                <div>✕ ${rej}</div>
+                <div class="text-[9px] font-semibold uppercase">Rej</div>
+              </div>
+              <div class="p-1.5 rounded-lg bg-stone-200/70 text-slate-700 font-bold">
+                <div>• ${notSub}</div>
+                <div class="text-[9px] font-semibold uppercase">Empty</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const totalNotSubmitted = Math.max(0, totalTeams - totalSubmitted);
+      document.getElementById("adminMasterBoardSub").textContent =
+        `Live bird's-eye status across all ${totalTeams} teams (1st Year, 2nd Year & 3rd Year)`;
+      document.getElementById("adminMasterTotalTeams").textContent = totalTeams;
+      document.getElementById("adminMasterSubmitted").textContent = `${totalSubmitted} / ${totalTeams}`;
+      document.getElementById("adminMasterApproved").textContent = totalApproved;
+      document.getElementById("adminMasterPendingReview").textContent = totalPendingReview;
+      document.getElementById("adminMasterRejected").textContent = totalRejected;
+      document.getElementById("adminMasterNotSubmitted").textContent = totalNotSubmitted;
+      document.getElementById("adminMasterCohortCards").innerHTML = cohortCardsHtml;
+    }
+
     function renderAdminWorkspace() {
+      renderAdminMasterBoard();
+
       const tabs = ["rosters", "ideas", "structure", "global"];
       tabs.forEach((t) => {
         const btn = document.getElementById(`adminNav${t.charAt(0).toUpperCase() + t.slice(1)}`);
@@ -2432,6 +3071,7 @@
 
     function onAdminRosterSlotChange(leader, slotIdx, value) {
       adminDraftRosters[adminActivePhase][leader][slotIdx] = value || null;
+      adminHasUnsavedRosters = true;
       renderAdminRostersTab();
     }
 
@@ -2456,6 +3096,7 @@
           }
         }
       }
+      adminHasUnsavedRosters = true;
       renderAdminRostersTab();
       showToast("Empty slots filled in draft — click Save Roster Changes");
     }
@@ -2479,6 +3120,7 @@
         }
         rostersByPhase[adminActivePhase] = data.rosters;
         adminDraftRosters[adminActivePhase] = JSON.parse(JSON.stringify(data.rosters));
+        adminHasUnsavedRosters = false;
         renderAdminRostersTab();
         showToast("Rosters saved live to Neon DB!");
       } catch (err) {
@@ -2495,20 +3137,46 @@
       grid.innerHTML = cfg.leaders.map((leader, idx) => {
         const idea = ideas[leader];
         const escapedLeader = leader.replace(/'/g, "\\'");
+        const historyCount = (idea?.history || []).length;
+        const totalVersions = idea?.title ? historyCount + 1 : 0;
+        const st = idea?.reviewStatus || "pending";
+
+        const statusPill = !idea?.title
+          ? `<span class="text-[11px] px-2 py-0.5 rounded font-semibold bg-stone-100 text-slate-500">Not Submitted</span>`
+          : st === "approved"
+            ? `<span class="text-[11px] px-2 py-0.5 rounded font-bold bg-emerald-600 text-white">✓ Approved</span>`
+            : st === "rejected"
+              ? `<span class="text-[11px] px-2 py-0.5 rounded font-bold bg-rose-600 text-white">✕ Rejected</span>`
+              : `<span class="text-[11px] px-2 py-0.5 rounded font-semibold bg-amber-100 text-amber-900">⏳ Pending Review</span>`;
+
         return `
           <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-[#6b1422]">Group ${idx + 1} • ${escapeHtml(leader)}</span>
-                <span class="text-[11px] px-2 py-0.5 rounded font-semibold ${idea?.title ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-slate-500"}">
-                  ${idea?.title ? "Submitted" : "Pending"}
-                </span>
+                <div class="flex items-center gap-1.5">
+                  ${
+                    idea?.title
+                      ? `<button type="button" onclick="openHistoryModal('${escapedLeader}', ${adminActivePhase}, true)" class="text-[11px] px-2 py-0.5 rounded bg-stone-100 hover:bg-amber-100 text-[#6b1422] font-semibold cursor-pointer">
+                          Edit History (${totalVersions})
+                        </button>`
+                      : ""
+                  }
+                  ${statusPill}
+                </div>
               </div>
               ${
                 idea?.title
                   ? `
                     <h4 class="font-bold text-slate-900 text-sm mt-2">${escapeHtml(idea.title)}</h4>
                     <p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${escapeHtml(idea.description)}</p>
+                    ${
+                      idea.teacherComment
+                        ? `<div class="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-950">
+                            <strong>Remark:</strong> ${escapeHtml(idea.teacherComment)}
+                          </div>`
+                        : ""
+                    }
                     <div class="text-[11px] text-slate-400 mt-2">
                       Last updated ${escapeHtml(formatTimestamp(idea.updatedAt))} ${idea.updatedBy ? `by ${escapeHtml(idea.updatedBy)}` : ""}
                     </div>
@@ -2516,9 +3184,9 @@
                   : `<p class="text-xs text-slate-400 italic mt-2">No model idea submitted yet.</p>`
               }
             </div>
-            <div class="pt-2 border-t border-stone-100 flex justify-end">
+            <div class="pt-2 border-t border-stone-100 flex justify-end gap-2">
               <button type="button" onclick="openAdminIdeaModal('${escapedLeader}')" class="px-3.5 py-1.5 rounded-lg bg-[#6b1422] hover:bg-[#4a0e17] text-white text-xs font-bold cursor-pointer">
-                ${idea?.title ? "Edit / Delete Idea" : "+ Add Idea as Admin"}
+                ${idea?.title ? "Edit Idea / Status / Delete" : "+ Add Idea as Admin"}
               </button>
             </div>
           </div>
@@ -2532,6 +3200,8 @@
       document.getElementById("adminIdeaModalLeader").textContent = leader;
       document.getElementById("adminIdeaTitleInput").value = idea?.title || "";
       document.getElementById("adminIdeaDescInput").value = idea?.description || "";
+      document.getElementById("adminIdeaStatusInput").value = idea?.reviewStatus || "pending";
+      document.getElementById("adminIdeaCommentInput").value = idea?.teacherComment || "";
       document.getElementById("adminIdeaEditorInput").value = "Department Admin";
       const modal = document.getElementById("adminIdeaModal");
       modal.classList.remove("hidden");
@@ -2551,6 +3221,8 @@
 
       const title = document.getElementById("adminIdeaTitleInput").value.trim();
       const description = document.getElementById("adminIdeaDescInput").value.trim();
+      const reviewStatus = document.getElementById("adminIdeaStatusInput").value;
+      const teacherComment = document.getElementById("adminIdeaCommentInput").value.trim();
       const updatedBy = document.getElementById("adminIdeaEditorInput").value.trim();
 
       try {
@@ -2564,6 +3236,8 @@
             leader: adminEditingIdeaLeader,
             title,
             description,
+            reviewStatus,
+            teacherComment,
             updatedBy
           })
         });
@@ -2574,10 +3248,138 @@
         }
         ideasByPhase[adminActivePhase] = data.ideas;
         closeAdminIdeaModal();
-        renderAdminIdeasTab();
-        showToast("Idea updated live!");
+        renderAdminWorkspace();
+        showToast("Idea & status updated live!");
       } catch (err) {
         showToast("Network error saving idea");
+      }
+    }
+
+    function openAdminHistoryEditModal(originalIndex) {
+      if (!historyModalContext) return;
+      const { leader, phase } = historyModalContext;
+      const entry = (ideasByPhase[phase] || {})[leader];
+      const pastItem = entry?.history?.[originalIndex];
+      if (!pastItem) return;
+
+      adminHistoryContext = { leader, phase, originalIndex };
+      document.getElementById("adminHistoryEditHeader").textContent = `${leader} • Version ${originalIndex + 1}`;
+      document.getElementById("adminHistTitleInput").value = pastItem.title || "";
+      document.getElementById("adminHistDescInput").value = pastItem.description || "";
+      document.getElementById("adminHistStatusInput").value = pastItem.reviewStatus || "pending";
+      document.getElementById("adminHistUpdatedByInput").value = pastItem.updatedBy || "";
+      document.getElementById("adminHistCommentInput").value = pastItem.teacherComment || "";
+
+      const modal = document.getElementById("adminHistoryEditModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAdminHistoryEditModal() {
+      adminHistoryContext = null;
+      const modal = document.getElementById("adminHistoryEditModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function submitAdminHistoryEdit(e) {
+      e.preventDefault();
+      if (!adminHistoryContext) return;
+      const { leader, phase, originalIndex } = adminHistoryContext;
+
+      try {
+        const res = await fetch(`/api/teams?phase=${phase}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_manage_history",
+            pin: adminPinSession,
+            phase,
+            leader,
+            subAction: "edit_entry",
+            historyIndex: originalIndex,
+            title: document.getElementById("adminHistTitleInput").value.trim(),
+            description: document.getElementById("adminHistDescInput").value.trim(),
+            reviewStatus: document.getElementById("adminHistStatusInput").value,
+            updatedBy: document.getElementById("adminHistUpdatedByInput").value.trim(),
+            teacherComment: document.getElementById("adminHistCommentInput").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to update history entry");
+          return;
+        }
+        ideasByPhase[phase] = data.ideas;
+        closeAdminHistoryEditModal();
+        renderAdminWorkspace();
+        openHistoryModal(leader, phase, true);
+        showToast("History entry updated");
+      } catch (err) {
+        showToast("Network error updating history");
+      }
+    }
+
+    async function adminDeleteHistoryEntry(originalIndex) {
+      if (!historyModalContext) return;
+      const { leader, phase } = historyModalContext;
+      if (!confirm(`Delete Version ${originalIndex + 1} from ${leader}'s history?`)) return;
+
+      try {
+        const res = await fetch(`/api/teams?phase=${phase}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_manage_history",
+            pin: adminPinSession,
+            phase,
+            leader,
+            subAction: "delete_entry",
+            historyIndex: originalIndex
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to delete history entry");
+          return;
+        }
+        ideasByPhase[phase] = data.ideas;
+        renderAdminWorkspace();
+        openHistoryModal(leader, phase, true);
+        showToast("History entry deleted");
+      } catch (err) {
+        showToast("Network error deleting history entry");
+      }
+    }
+
+    async function adminClearAllHistory() {
+      if (!historyModalContext) return;
+      const { leader, phase } = historyModalContext;
+      if (!confirm(`Clear all past versions for ${leader}? The current version will be kept.`)) return;
+
+      try {
+        const res = await fetch(`/api/teams?phase=${phase}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "admin_manage_history",
+            pin: adminPinSession,
+            phase,
+            leader,
+            subAction: "clear_all"
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Failed to clear history");
+          return;
+        }
+        ideasByPhase[phase] = data.ideas;
+        renderAdminWorkspace();
+        openHistoryModal(leader, phase, true);
+        showToast("Past history cleared");
+      } catch (err) {
+        showToast("Network error clearing history");
       }
     }
 
@@ -2604,7 +3406,7 @@
         }
         ideasByPhase[adminActivePhase] = data.ideas;
         closeAdminIdeaModal();
-        renderAdminIdeasTab();
+        renderAdminWorkspace();
         showToast("Idea removed");
       } catch (err) {
         showToast("Network error deleting idea");
@@ -2748,7 +3550,7 @@
         ideasByPhase[adminActivePhase] = data.ideas;
         adminDraftConfig[adminActivePhase] = JSON.parse(JSON.stringify(data.config));
         adminDraftRosters[adminActivePhase] = JSON.parse(JSON.stringify(data.rosters));
-        renderAdminStructureTab();
+        renderAdminWorkspace();
         showToast("Cohort structure saved live!");
       } catch (err) {
         showToast("Network error saving structure");
@@ -2756,9 +3558,9 @@
     }
 
     function isoToIstDatetimeLocal(isoString) {
-      if (!isoString) return "2026-12-02T23:59";
+      if (!isoString) return "2026-12-12T23:59";
       const d = new Date(isoString);
-      if (Number.isNaN(d.getTime())) return "2026-12-02T23:59";
+      if (Number.isNaN(d.getTime())) return "2026-12-12T23:59";
       const istMs = d.getTime() + (5.5 * 60 * 60 * 1000);
       const istDate = new Date(istMs);
       return istDate.toISOString().slice(0, 16);
@@ -2782,6 +3584,7 @@
       document.getElementById("adminBannerTextInput").value = globalSettings.bannerText || "";
       document.getElementById("adminBannerTypeInput").value = globalSettings.bannerType || "amber";
       document.getElementById("adminNewPinInput").value = globalSettings.adminPin || adminPinSession;
+      document.getElementById("adminNewTeacherPinInput").value = globalSettings.teacherPin || "1234";
     }
 
     async function adminSaveGlobalSettings() {
@@ -2789,6 +3592,7 @@
       const rawDt = document.getElementById("adminIdeaDeadlineInput").value;
       const ideaDeadlineIso = rawDt ? `${rawDt}:00+05:30` : globalSettings.ideaDeadlineIso;
       const nextPin = document.getElementById("adminNewPinInput").value.trim() || adminPinSession;
+      const nextTeacherPin = document.getElementById("adminNewTeacherPinInput").value.trim() || "1234";
 
       const payload = {
         noDeadline,
@@ -2798,7 +3602,8 @@
         bannerEnabled: document.getElementById("adminBannerEnabledInput").checked,
         bannerText: document.getElementById("adminBannerTextInput").value.trim(),
         bannerType: document.getElementById("adminBannerTypeInput").value,
-        adminPin: nextPin
+        adminPin: nextPin,
+        teacherPin: nextTeacherPin
       };
 
       try {
@@ -2819,7 +3624,7 @@
         globalSettings = data.settings;
         adminPinSession = nextPin;
         sessionStorage.setItem("ganithasiri_admin_pin", nextPin);
-        showToast("Global settings updated live!");
+        showToast("Global settings & PINs updated live!");
       } catch (err) {
         showToast("Network error saving global settings");
       }
@@ -2829,6 +3634,11 @@
     initRouteView();
     setInterval(updateCountdown, 1000);
     setInterval(() => syncFromServer(false, activePhase), 5000);
+    setInterval(() => {
+      if (isTeacherRoute() && teacherPinSession) {
+        refreshTeacherState(true);
+      }
+    }, 8000);
   </script>
 </body>
 </html>

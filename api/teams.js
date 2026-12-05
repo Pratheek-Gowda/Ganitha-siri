@@ -598,7 +598,7 @@ export default async function handler(req, res) {
 
         // Admin Edit or Delete a Team's Idea (Bypasses Deadline)
         if (action === 'admin_save_idea') {
-          const { leader, title, description, updatedBy, deleteIdea } = body;
+          const { leader, title, description, updatedBy, deleteIdea, reviewStatus, teacherComment, reviewedBy } = body;
           if (!leader || !config.leaders.includes(leader)) {
             return res.status(400).json({ error: 'Invalid team leader.' });
           }
@@ -640,16 +640,106 @@ export default async function handler(req, res) {
               title: existing.title,
               description: existing.description || '',
               updatedBy: existing.updatedBy || '',
-              updatedAt: existing.updatedAt || nowIso
+              updatedAt: existing.updatedAt || nowIso,
+              reviewStatus: existing.reviewStatus || 'pending',
+              teacherComment: existing.teacherComment || '',
+              reviewedBy: existing.reviewedBy || '',
+              reviewedAt: existing.reviewedAt || ''
             });
           }
+
+          const allowedStatuses = ['approved', 'rejected', 'pending'];
+          const nextStatus = allowedStatuses.includes(reviewStatus)
+            ? reviewStatus
+            : (existing?.reviewStatus || 'pending');
+          const nextComment = typeof teacherComment === 'string'
+            ? teacherComment.trim()
+            : (existing?.teacherComment || '');
+          const nextReviewer = nextStatus === 'pending'
+            ? ''
+            : (typeof reviewedBy === 'string' && reviewedBy.trim() ? reviewedBy.trim() : (existing?.reviewedBy || 'Department Admin'));
+          const nextReviewedAt = nextStatus === 'pending'
+            ? ''
+            : (existing?.reviewedAt || nowIso);
 
           const nextEntry = {
             title: cleanTitle,
             description: cleanDescription,
             updatedBy: cleanEditor,
             updatedAt: nowIso,
+            reviewStatus: nextStatus,
+            teacherComment: nextComment,
+            reviewedBy: nextReviewer,
+            reviewedAt: nextReviewedAt,
             history
+          };
+
+          const patch = JSON.stringify({ [leader]: nextEntry });
+          const updatedRows = await sql`
+            UPDATE team_allocations
+            SET ideas = COALESCE(ideas, '{}'::jsonb) || ${patch}::jsonb,
+                updated_at = NOW()
+            WHERE id = ${phaseId}
+            RETURNING rosters, COALESCE(ideas, '{}'::jsonb) AS ideas, config, auto_assigned
+          `;
+
+          const updated = updatedRows[0];
+          return res.status(200).json({
+            ok: true,
+            phase: phaseId,
+            rosters: updated.rosters,
+            ideas: updated.ideas,
+            config: updated.config
+          });
+        }
+
+        // Admin Edit or Delete Individual History Entries (or Clear All History)
+        if (action === 'admin_manage_history') {
+          const { leader, subAction, historyIndex, title, description, updatedBy, reviewStatus, teacherComment, reviewedBy } = body;
+          if (!leader || !config.leaders.includes(leader)) {
+            return res.status(400).json({ error: 'Invalid team leader.' });
+          }
+
+          const existing = ideas[leader];
+          if (!existing || !existing.title) {
+            return res.status(400).json({ error: 'No idea found for this team.' });
+          }
+
+          let nextHistory = Array.isArray(existing.history) ? [...existing.history] : [];
+
+          if (subAction === 'clear_all') {
+            nextHistory = [];
+          } else if (subAction === 'delete_entry') {
+            const idx = Number(historyIndex);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= nextHistory.length) {
+              return res.status(400).json({ error: 'Invalid history version index.' });
+            }
+            nextHistory.splice(idx, 1);
+          } else if (subAction === 'edit_entry') {
+            const idx = Number(historyIndex);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= nextHistory.length) {
+              return res.status(400).json({ error: 'Invalid history version index.' });
+            }
+            const target = nextHistory[idx];
+            const allowedStatuses = ['approved', 'rejected', 'pending'];
+            const nextStatus = allowedStatuses.includes(reviewStatus) ? reviewStatus : (target.reviewStatus || 'pending');
+            nextHistory[idx] = {
+              ...target,
+              title: typeof title === 'string' && title.trim() ? title.trim() : target.title,
+              description: typeof description === 'string' && description.trim() ? description.trim() : target.description,
+              updatedBy: typeof updatedBy === 'string' ? updatedBy.trim() : (target.updatedBy || ''),
+              reviewStatus: nextStatus,
+              teacherComment: typeof teacherComment === 'string' ? teacherComment.trim() : (target.teacherComment || ''),
+              reviewedBy: nextStatus === 'pending' ? '' : (typeof reviewedBy === 'string' ? reviewedBy.trim() : (target.reviewedBy || '')),
+              reviewedAt: nextStatus === 'pending' ? '' : (target.reviewedAt || new Date().toISOString())
+            };
+          } else {
+            return res.status(400).json({ error: 'Invalid history sub-action.' });
+          }
+
+          const nextEntry = {
+            ...existing,
+            history: nextHistory
           };
 
           const patch = JSON.stringify({ [leader]: nextEntry });
